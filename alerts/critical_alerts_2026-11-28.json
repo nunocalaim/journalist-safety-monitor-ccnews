@@ -1,7 +1,26 @@
 {
-  "timestamp": "2026-11-28T09:30:47.604550",
+  "timestamp": "2026-11-28T21:28:04.447745",
   "alert_count": 20,
   "incidents": [
+    {
+      "id": 2194,
+      "url": "https://www.ansa.it/sito/notizie/cultura/tv/2026/11/28/augias-il-ricordo-dei-familiari-al-memoriale-fino-allultimo-ha-fatto-progetti_72dccf87-a050-4fe8-89ac-22d6f110d0fd.html",
+      "title": "Il Memorial per Augias, i ricordi di famiglia e i Beatles suonati da Piovani",
+      "published_date": "Sat, 28 Nov 2026 19:46:00 +0100",
+      "domain": "www.ansa.it",
+      "country": "IT",
+      "severity": "CRITICAL",
+      "incident_type": "DISAPPEARANCE",
+      "description": "accanto alla scritta \"La vita s'impara\", si \u00e8 chiuso questa mattina nella Sala Sinopoli dell'Auditorium Parco della Musica di Roma il Memorial dedicato al giornalista e scrittore, scomparso lo scorso 19 novembre a 91 anni, salutato infine da un lungo applauso e da molte lacrime tra il pubblico presente in sala.",
+      "language": "it",
+      "source_country": "IT",
+      "collected_at": "2026-11-28 21:28:04",
+      "matched_query": "rss:www.ansa.it",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "accanto alla scritta \"La vita s'impara\", si \u00e8 chiuso questa mattina nella Sala Sinopoli dell'Auditorium Parco della Musica di Roma il Memorial dedicato al giornalista e scrittore, scomparso lo scorso 19 novembre a 91 anni, salutato infine da un lungo applauso e da molte lacrime tra il pubblico presente in sala.",
+      "incident_fingerprint": "accanto alla scritta la vita s impara si chiuso questa mattina nella"
+    },
     {
       "id": 2182,
       "url": "https://lespresso.it/c/attualita/2026/11/26/enigma-della-repubblica-nuovo-numero-lespresso/66146",
@@ -362,25 +381,6 @@
       "validation_reason": "media subject and harm action found in returned text (re-validated 2026-11-25 after Spanish killing-term fix)",
       "evidence_text": "ej\u00e9rcito de israel mata a periodista de al jazeera en gaza",
       "incident_fingerprint": "ej rcito de israel mata periodista de al jazeera en gaza"
-    },
-    {
-      "id": 2092,
-      "url": "https://www.publimetro.co/barranquilla/2026/04/12/horror-en-colombia-asesinan-a-esposa-de-periodista-de-rcn-menores-serian-los-responsables/",
-      "title": "Asesinan a Karely Merlano , esposa de periodista de RCN , en hogar del ICBF ; menores estar\u00edan implicados \u2013 Publimetro Colombia",
-      "published_date": "20260412T201500Z",
-      "domain": "publimetro.co",
-      "country": "",
-      "severity": "CRITICAL",
-      "incident_type": "KILLING",
-      "description": "Asesinan a Karely Merlano , esposa de periodista de RCN , en hogar del ICBF ; menores estar\u00edan implicados \u2013 Publimetro Colombia",
-      "language": "Spanish",
-      "source_country": "",
-      "collected_at": "2026-11-25 11:44:11",
-      "matched_query": "gdelt_legacy_backfill",
-      "validation_status": "validated",
-      "validation_reason": "media subject and harm action found in returned text (re-validated 2026-11-25 after Spanish killing-term fix)",
-      "evidence_text": "Asesinan a Karely Merlano , esposa de periodista de RCN , en hogar del ICBF ; menores estar\u00edan implicados \u2013 Publimetro Colombia",
-      "incident_fingerprint": "asesinan karely merlano esposa de periodista de rcn en hogar del icbf"
     }
   ]
 }

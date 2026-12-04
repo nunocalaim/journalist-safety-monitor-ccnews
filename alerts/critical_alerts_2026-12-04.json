@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-04T09:03:28.040929",
-  "alert_count": 9,
+  "timestamp": "2026-12-04T22:11:28.552806",
+  "alert_count": 10,
   "incidents": [
     {
       "id": 2222,
@@ -134,6 +134,25 @@
       "validation_reason": "media subject and harm action found in returned text",
       "evidence_text": "Due quelli emersi ieri: l'ex rettore della Bocconi (dal 2016 al 2022) e attuale presidente della Fondazione Human Technopole Gianmario Verona e la scrittrice e conduttrice radiofonica Benedetta Tobagi, gi\u00e0 nel cda Rai in quota Pd, figlia del giornalista Walter Tobagi, ucciso dai terroristi rossi della \"Brigata XXVIII marzo\" il 28 maggio 1980.",
       "incident_fingerprint": "due quelli emersi ieri l ex rettore della bocconi dal 2016 al"
+    },
+    {
+      "id": 2225,
+      "url": "https://allafrica.com/stories/202612010094.html",
+      "title": "Niger: Press Freedom Groups Insist Niger Comes Clean On Journalist's Detention",
+      "published_date": "2026-12-01",
+      "domain": "allafrica.com",
+      "country": "NG",
+      "severity": "CRITICAL",
+      "incident_type": "DISAPPEARANCE",
+      "description": "Niger: Press Freedom Groups Insist Niger Comes Clean On Journalist's Detention Press freedom group Article 19 and other media watchdogs on Monday called on authorities in Niger to reveal where they are holding the former RFI journalist Moussa Kaka three months after he went missing.",
+      "language": "en",
+      "source_country": "NG",
+      "collected_at": "2026-12-04 22:11:28",
+      "matched_query": "ccnews:allafrica.com",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Niger: Press Freedom Groups Insist Niger Comes Clean On Journalist's Detention Press freedom group Article 19 and other media watchdogs on Monday called on authorities in Niger to reveal where they are holding the former RFI journalist Moussa Kaka three months after he went missing.",
+      "incident_fingerprint": "niger press freedom groups insist niger comes clean journalist s detention press"
     },
     {
       "id": 2203,

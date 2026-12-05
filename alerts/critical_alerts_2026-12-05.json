@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-05T09:21:10.996221",
-  "alert_count": 11,
+  "timestamp": "2026-12-05T22:02:35.228739",
+  "alert_count": 12,
   "incidents": [
     {
       "id": 2230,
@@ -39,6 +39,25 @@
       "validation_reason": "media subject and harm action found in returned text",
       "evidence_text": "RICORDO E ieri alla Camera, dove ci si \u00e8 riuniti per l'occasione, si respirava ancora una volta, graldianamente, quell'atmosfera di condivisione affettuosa e gioiosa del ricordo di Paolo e di profonda soavit\u00e0 della conversazione che era e resta il marchio di questo grande giornalista, direttore del Mattino e del Messaggero, scomparso nel 2023.",
       "incident_fingerprint": "ricordo e ieri alla camera dove ci si riuniti per l occasione"
+    },
+    {
+      "id": 2233,
+      "url": "https://english.enabbaladi.net/archives/2026/12/marie-colvins-family-seeks-compensation-from-syria/",
+      "title": "Marie Colvin\u2019s Family Seeks Compensation From Syria",
+      "published_date": "Sat, 05 Dec 2026 07:50:44 +0000",
+      "domain": "english.enabbaladi.net",
+      "country": "SY",
+      "severity": "CRITICAL",
+      "incident_type": "KILLING",
+      "description": "Marie Colvin's Family Seeks Compensation From Syria The family of American journalist Marie Colvin, who was killed in Syria in 2012, has sent letters to US and [&#8230;] The post Marie Colvin's Family Seeks Compensation From Syria appeared first on Enab Baladi .",
+      "language": "en",
+      "source_country": "SY",
+      "collected_at": "2026-12-05 22:02:35",
+      "matched_query": "rss:english.enabbaladi.net",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Marie Colvin's Family Seeks Compensation From Syria The family of American journalist Marie Colvin, who was killed in Syria in 2012, has sent letters to US and [&#8230;] The post Marie Colvin's Family Seeks Compensation From Syria appeared first on Enab Baladi .",
+      "incident_fingerprint": "marie colvin s family seeks compensation from syria family american journalist marie"
     },
     {
       "id": 2222,

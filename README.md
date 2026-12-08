@@ -36,6 +36,31 @@ the incidents that have passed it.
 The quality-check criteria, and the decision and reason for every checked
 incident, are in [`data/manual_review/`](data/manual_review/README.md).
 
+## Suggest a news source
+
+To propose a news website or RSS feed the monitor should check regularly,
+open an issue with the
+[**Suggest a news source**](https://github.com/nunocalaim/journalist-safety-monitor-ccnews/issues/new?template=suggest-source.yml)
+form (a free GitHub account is needed). Give the site's address, its
+country and the type of outlet; a feed address is optional.
+
+Within a few minutes an automatic check comments on the issue with the
+result:
+
+- whether the site is already monitored, or already known to be
+  unreachable;
+- whether it can be read through Common Crawl News (it allows Common
+  Crawl's crawler) or through a working RSS/Atom feed;
+- the exact entry to add to `config.yaml`.
+
+A maintainer then adds the entry. Nothing is added to the configuration
+automatically. Sites that block crawlers and have no feed can't be
+monitored directly, but their articles may still be found through the GDELT
+keyword search.
+
+Maintainers can run the same check locally:
+`python3 scripts/discover_sources.py www.example.com:MX`.
+
 ## How the three sources differ
 
 - **CC-NEWS** (`ccnews_collector.py`) has no keyword or domain search API —

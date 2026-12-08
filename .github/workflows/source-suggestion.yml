@@ -1,0 +1,45 @@
+name: Check source suggestion
+
+# Runs when someone opens or edits an issue from the "Suggest a news source"
+# form (.github/ISSUE_TEMPLATE/suggest-source.yml) and comments the result
+# of scripts/check_source_suggestion.py. It only comments: adding the
+# source to config.yaml stays a maintainer step.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    # The form sets the "[Source]" title prefix and the source-suggestion
+    # label (the label only applies if it exists in the repo, hence both).
+    if: >-
+      startsWith(github.event.issue.title, '[Source]') ||
+      contains(github.event.issue.labels.*.name, 'source-suggestion')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests feedparser PyYAML
+
+      - name: Check the suggested source
+        # The issue body is untrusted text: pass it through an environment
+        # variable, never by interpolating it into the shell command.
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/check_source_suggestion.py > comment.md
+
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file comment.md

@@ -1,0 +1,64 @@
+name: Suggest a news source
+description: Propose a news website or RSS feed the monitor should check regularly.
+title: "[Source] "
+labels: ["source-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a source. After you submit, an automatic check
+        runs within a few minutes and comments below: whether the site is
+        already covered, whether the monitor can read it (via Common Crawl
+        News or an RSS feed), and the configuration entry to add. A
+        maintainer then adds it.
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      description: The news site's address. The homepage is enough.
+      placeholder: https://www.example-news.com
+    validations:
+      required: true
+  - type: input
+    id: feed_url
+    attributes:
+      label: RSS or Atom feed (optional)
+      description: If you know the site's feed address, add it here. Leave empty and the check will try to find one.
+      placeholder: https://www.example-news.com/rss.xml
+    validations:
+      required: false
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      description: The country the outlet mainly covers (name or two-letter code).
+      placeholder: Mexico, or MX
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Main language
+      placeholder: Spanish
+    validations:
+      required: false
+  - type: dropdown
+    id: outlet_type
+    attributes:
+      label: Type of outlet
+      options:
+        - Independent news outlet
+        - State or state-aligned media
+        - Exile or opposition media
+        - Regional or local news outlet
+        - Press freedom organisation or monitor
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why should we monitor it? (optional)
+      description: For example, it reports on attacks on journalists in a region we cover poorly.
+    validations:
+      required: false

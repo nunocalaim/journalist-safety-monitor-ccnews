@@ -45,7 +45,12 @@ CONFIG_TEXT = '''priority_countries:
   - "TR"  # Turkey
 '''
 CONFIG = {
-    "ccnews_domains": {"MX": [{"domain": "www.jornada.com.mx", "source": "rss"}]},
+    "ccnews_domains": {
+        "MX": [
+            {"domain": "www.jornada.com.mx", "source": "rss", "feed_url": "https://www.jornada.com.mx/rss/edicion.xml"},
+            {"domain": "elfaro.net", "source": "ccnews"},
+        ]
+    },
     "uncovered_domains": [{"domain": "www.reuters.com", "reason": "blocks all bots"}],
 }
 
@@ -119,3 +124,59 @@ def test_comment_for_already_configured_site_does_not_check_network():
 def test_comment_asks_for_website_when_missing():
     comment = build_comment(None, {}, CONFIG, CONFIG_TEXT, None, None)
     assert "Couldn't read a website address" in comment
+
+
+def _fields(website, feed="", country="MX"):
+    return {"Website": website, "RSS or Atom feed (optional)": feed, "Country": country}
+
+
+def _no_classify(domain, country):
+    raise AssertionError("a working suggested feed should decide the result")
+
+
+def test_new_feed_for_already_monitored_site_is_proposed_alongside():
+    comment = build_comment(
+        "www.jornada.com.mx", _fields("https://www.jornada.com.mx", "https://www.jornada.com.mx/rss/politica.xml"),
+        CONFIG, CONFIG_TEXT, _no_classify, lambda url: 12, lambda d: (True, False),
+    )
+    assert "the feed works" in comment
+    assert "alongside" in comment
+    assert 'feed_url: "https://www.jornada.com.mx/rss/politica.xml"' in comment
+
+
+def test_feed_already_configured_needs_no_change():
+    comment = build_comment(
+        "jornada.com.mx", _fields("jornada.com.mx", "https://jornada.com.mx/rss/edicion.xml/"),
+        CONFIG, CONFIG_TEXT, _no_classify, lambda url: 12, lambda d: (True, False),
+    )
+    assert "already monitored. No change needed" in comment
+
+
+def test_feed_for_ccnews_site_is_still_proposed():
+    comment = build_comment(
+        "elfaro.net", _fields("https://elfaro.net", "https://elfaro.net/rss"),
+        CONFIG, CONFIG_TEXT, _no_classify, lambda url: 20, lambda d: (False, False),
+    )
+    assert "alongside" in comment and "Common Crawl News" in comment
+    assert "fetch_full_text: true" in comment
+
+
+def test_working_feed_for_known_gap_fixes_the_gap():
+    comment = build_comment(
+        "www.reuters.com", _fields("https://www.reuters.com", "https://www.reuters.com/arc/outboundfeeds/rss/"),
+        CONFIG, CONFIG_TEXT, _no_classify, lambda url: 50, lambda d: (True, True),
+    )
+    assert "known gap" in comment and "remove its `uncovered_domains:` entry" in comment
+    assert "fetch_full_text: false" in comment
+
+
+def test_broken_feed_falls_back_to_site_check():
+    def classify(domain, country):
+        return DomainReport(domain=domain, country=country, ccbot_blocked=False)
+
+    comment = build_comment(
+        "www.new-site.com", _fields("https://www.new-site.com", "https://www.new-site.com/feed"),
+        CONFIG, CONFIG_TEXT, classify, lambda url: 0, lambda d: (False, False),
+    )
+    assert "returned no entries" in comment
+    assert "Common Crawl News (CC-NEWS)" in comment

@@ -36,17 +36,22 @@ the incidents that have passed it.
 The quality-check criteria, and the decision and reason for every checked
 incident, are in [`data/manual_review/`](data/manual_review/README.md).
 
-## Suggest a news source
+## Suggest a news source or RSS feed
 
-To propose a news website or RSS feed the monitor should check regularly,
-open an issue with the
-[**Suggest a news source**](https://github.com/nunocalaim/journalist-safety-monitor-ccnews/issues/new?template=suggest-source.yml)
+To propose a news website or an RSS feed the monitor should check
+regularly, open an issue with the
+[**Suggest a news source or RSS feed**](https://github.com/nunocalaim/journalist-safety-monitor-ccnews/issues/new?template=suggest-source.yml)
 form (a free GitHub account is needed). Give the site's address, its
-country and the type of outlet; a feed address is optional.
+country and the type of outlet. A feed address is optional, and can also be
+an extra feed for a site that is already monitored (for example a section
+feed about press freedom): a site can have several feeds.
 
 Within a few minutes an automatic check comments on the issue with the
 result:
 
+- if a feed was given: whether it works and is new, in which case it is
+  proposed even for a site already monitored, or one previously listed as
+  unreachable;
 - whether the site is already monitored, or already known to be
   unreachable;
 - whether it can be read through Common Crawl News (it allows Common

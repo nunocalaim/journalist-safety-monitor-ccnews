@@ -92,16 +92,39 @@ def _bare(host: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
-def existing_entry(domain: str, config: Dict) -> Optional[str]:
-    """How the domain (with or without 'www.') is already configured."""
-    for country, entries in (config.get("ccnews_domains") or {}).items():
-        for entry in entries:
-            if _bare(entry.get("domain", "")) == _bare(domain):
-                via = "its RSS feed" if entry.get("source") == "rss" else "Common Crawl News"
-                return f"already monitored through {via} (country {country})"
+def configured_entries(domain: str, config: Dict) -> list:
+    """(country, entry) for every ccnews_domains entry of this domain (with
+    or without 'www.'). A domain can have several: one per RSS feed, plus
+    one CC-NEWS entry."""
+    return [
+        (country, entry)
+        for country, entries in (config.get("ccnews_domains") or {}).items()
+        for entry in entries
+        if _bare(entry.get("domain", "")) == _bare(domain)
+    ]
+
+
+def uncovered_entry(domain: str, config: Dict) -> Optional[Dict]:
     for entry in config.get("uncovered_domains") or []:
         if _bare(entry.get("domain", "")) == _bare(domain):
-            return f"already listed as a known gap that can't be monitored ({entry.get('reason')})"
+            return entry
+    return None
+
+
+def existing_entry(domain: str, config: Dict) -> Optional[str]:
+    """How the domain is already configured, in words, or None."""
+    entries = configured_entries(domain, config)
+    if entries:
+        parts = []
+        for country, entry in entries:
+            if entry.get("source") == "rss":
+                parts.append(f"its RSS feed `{entry.get('feed_url')}`")
+            else:
+                parts.append("Common Crawl News")
+        return f"already monitored through {' and '.join(parts)} (country {entries[0][0]})"
+    gap = uncovered_entry(domain, config)
+    if gap:
+        return f"already listed as a known gap that can't be monitored ({gap.get('reason')})"
     return None
 
 
@@ -118,7 +141,33 @@ def country_code(text: str, config_text: str) -> Optional[str]:
     return names.get(text.lower())
 
 
-def build_comment(domain: Optional[str], fields: Dict[str, str], config: Dict, config_text: str, classify=None, validate_feed=None) -> str:
+def _same_url(a: str, b: str) -> bool:
+    def norm(u: str) -> str:
+        parsed = urlparse(u if "://" in u else "https://" + u)
+        return f"{_bare((parsed.hostname or '').lower())}{parsed.path.rstrip('/')}?{parsed.query}"
+    return norm(a) == norm(b)
+
+
+def _rss_entry_yaml(domain: str, feed_url: str, full_text: bool) -> list:
+    return [
+        "```yaml",
+        f'    - domain: "{domain}"',
+        '      source: "rss"',
+        f'      feed_url: "{feed_url}"',
+        f"      fetch_full_text: {'true' if full_text else 'false'}",
+        "```",
+    ]
+
+
+def build_comment(
+    domain: Optional[str],
+    fields: Dict[str, str],
+    config: Dict,
+    config_text: str,
+    classify=None,
+    validate_feed=None,
+    check_robots=None,
+) -> str:
     out = ["### Automatic source check", ""]
     if not domain:
         out += [
@@ -127,19 +176,63 @@ def build_comment(domain: Optional[str], fields: Dict[str, str], config: Dict, c
         ]
         return "\n".join(out)
 
-    already = existing_entry(domain, config)
-    if already:
-        out += [f"`{domain}` is {already}. No change needed."]
-        return "\n".join(out)
+    feed_field = fields.get("RSS or Atom feed (optional)", "")
+    given_feed = normalize_feed_url(feed_field)
+    if feed_field and not given_feed:
+        out += ["The **RSS or Atom feed** field isn't a valid web address, so it was ignored.", ""]
 
-    code = country_code(fields.get("Country", ""), config_text)
-    report = classify(domain, code or "")
-    given_feed = normalize_feed_url(fields.get("RSS or Atom feed (optional)", ""))
-    if report.recommended_source != "ccnews" and given_feed:
+    configured = configured_entries(domain, config)
+    gap = uncovered_entry(domain, config)
+    code = country_code(fields.get("Country", ""), config_text) or (configured[0][0] if configured else None)
+    country_key = code or "XX  # TODO: set the two-letter country code"
+
+    # A suggested feed is checked first: polled on every run, it is the most
+    # reliable way in, including for a site already read some other way
+    # (a section feed, or CC-NEWS, which may never crawl the site) or a
+    # known gap that a newly found feed now fixes.
+    if given_feed:
+        already = [e for _, e in configured if e.get("feed_url") and _same_url(e["feed_url"], given_feed)]
+        if already:
+            out += [f"The feed `{given_feed}` is already monitored. No change needed."]
+            return "\n".join(out)
         entries = validate_feed(given_feed)
         if entries > 0:
-            report.feed_url, report.feed_entry_count = given_feed, entries
+            _, generic_blocked = check_robots(domain)
+            out += [f"**Result: the feed works** ({entries} entries found at `{given_feed}`)."]
+            if configured:
+                out += [
+                    "",
+                    f"`{domain}` is {existing_entry(domain, config)}. This feed would be added "
+                    "**alongside** that, as an additional source for the same site:",
+                ]
+            elif gap:
+                out += [
+                    "",
+                    f"`{domain}` was listed as a known gap ({gap.get('reason')}). This feed makes it "
+                    "monitorable: remove its `uncovered_domains:` entry and add:",
+                ]
+            else:
+                out += ["", "Entry to add:"]
+            out += ["", f"Under `ccnews_domains:` → `{country_key}` in `config.yaml`:"]
+            out += _rss_entry_yaml(domain, given_feed, generic_blocked is False)
+            if not code:
+                out += ["", "Couldn't match the **Country** field to a two-letter code; the maintainer will set it."]
+            out += ["", "_A maintainer will review this and add the entry. This check doesn't change the configuration._"]
+            return "\n".join(out)
+        out += [
+            f"The feed `{given_feed}` returned no entries (it may be broken, private, or not a feed).",
+            "",
+        ]
 
+    already = existing_entry(domain, config)
+    if already:
+        out += [
+            f"`{domain}` is {already}. No change needed, unless you know a working feed "
+            "for it: edit the issue and add the feed address."
+        ]
+        return "\n".join(out)
+
+    report = classify(domain, code or "")
     robots = {
         True: "blocks Common Crawl's crawler (CCBot)",
         False: "allows Common Crawl's crawler (CCBot)",
@@ -147,12 +240,12 @@ def build_comment(domain: Optional[str], fields: Dict[str, str], config: Dict, c
     }[report.ccbot_blocked]
     out += [f"**Site:** `{domain}`, which {robots}.", ""]
 
-    country_key = code or "XX  # TODO: set the two-letter country code"
     if report.recommended_source == "ccnews":
         out += [
             "**Result: can be monitored through Common Crawl News (CC-NEWS).** Articles from this "
             "site will be picked up whenever Common Crawl's news crawl includes it, which isn't "
-            "guaranteed for every site.",
+            "guaranteed for every site. If the site has an RSS feed, adding it too makes coverage "
+            "reliable: edit the issue and add the feed address.",
             "",
             f"Entry to add under `ccnews_domains:` → `{country_key}` in `config.yaml`:",
             "```yaml",
@@ -161,26 +254,19 @@ def build_comment(domain: Optional[str], fields: Dict[str, str], config: Dict, c
             "```",
         ]
     elif report.recommended_source == "rss":
-        full_text = "true" if report.generic_agent_blocked is False else "false"
         out += [
             f"**Result: can be monitored through its RSS feed** ({report.feed_entry_count} "
-            f"entries found at `{report.feed_url}`).",
+            f"entries found at `{report.feed_url}`, found automatically).",
             "",
             f"Entry to add under `ccnews_domains:` → `{country_key}` in `config.yaml`:",
-            "```yaml",
-            f'    - domain: "{domain}"',
-            '      source: "rss"',
-            f'      feed_url: "{report.feed_url}"',
-            f"      fetch_full_text: {full_text}",
-            "```",
         ]
+        out += _rss_entry_yaml(domain, report.feed_url, report.generic_agent_blocked is False)
     else:
         out += [
             "**Result: can't be monitored directly yet.** The site blocks Common Crawl's crawler "
-            "(or its robots.txt is unreachable) and no working RSS/Atom feed was found"
-            + (" (the feed given in the form returned no entries)" if given_feed else "")
-            + ". If you know a feed address, edit the issue and add it. Its articles may still "
-            "appear through the GDELT keyword search, which covers sites the other two can't.",
+            "(or its robots.txt is unreachable) and no working RSS/Atom feed was found. If you "
+            "know a feed address, edit the issue and add it. Its articles may still appear "
+            "through the GDELT keyword search, which covers sites the other two can't.",
             "",
             "Entry to record it as a known gap under `uncovered_domains:` in `config.yaml`:",
             "```yaml",
@@ -195,14 +281,14 @@ def build_comment(domain: Optional[str], fields: Dict[str, str], config: Dict, c
 
 
 def main() -> int:
-    from discover_sources import classify, validate_feed
+    from discover_sources import check_robots, classify, validate_feed
 
     fields = parse_issue_form(os.environ.get("ISSUE_BODY", ""))
     config_path = ROOT / "config.yaml"
     config_text = config_path.read_text(encoding="utf-8")
     config = yaml.safe_load(config_text)
     domain = normalize_domain(fields.get("Website", ""))
-    print(build_comment(domain, fields, config, config_text, classify, validate_feed))
+    print(build_comment(domain, fields, config, config_text, classify, validate_feed, check_robots))
     return 0
 
 

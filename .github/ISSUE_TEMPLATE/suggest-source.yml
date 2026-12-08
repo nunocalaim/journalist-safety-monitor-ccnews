@@ -1,5 +1,5 @@
-name: Suggest a news source
-description: Propose a news website or RSS feed the monitor should check regularly.
+name: Suggest a news source or RSS feed
+description: Propose a news website, or an RSS feed (also for a site we already monitor), the monitor should check regularly.
 title: "[Source] "
 labels: ["source-suggestion"]
 body:
@@ -15,7 +15,7 @@ body:
     id: website
     attributes:
       label: Website
-      description: The news site's address. The homepage is enough.
+      description: The news site's address. The homepage is enough (for a feed suggestion, the site the feed belongs to).
       placeholder: https://www.example-news.com
     validations:
       required: true
@@ -23,7 +23,11 @@ body:
     id: feed_url
     attributes:
       label: RSS or Atom feed (optional)
-      description: If you know the site's feed address, add it here. Leave empty and the check will try to find one.
+      description: >-
+        If you know a feed address, add it here; it is checked first. This can
+        also be an extra feed for a site we already monitor, for example a
+        section feed about press freedom. Leave empty and the check will try
+        to find the site's main feed.
       placeholder: https://www.example-news.com/rss.xml
     validations:
       required: false

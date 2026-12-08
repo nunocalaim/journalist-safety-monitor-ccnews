@@ -11,6 +11,25 @@ combines both approaches rather than just comparing them.
 See [PLAN.md](PLAN.md) for the full design history and a dated log of every
 major decision, including the comparison that led to combining the two.
 
+## Start here: which file to use
+
+**For research and analysis, use
+[`data/exports/incidents_reviewed.csv`](data/exports/incidents_reviewed.csv).**
+It contains only incidents that have been read and confirmed by hand
+(kept, or kept with a corrected type). Last review: **2026-12-08**, covering
+every incident collected up to that date.
+
+The other incident files (`incidents_full.csv`, `incidents_10d.csv`,
+`incidents_30d.csv`, `incidents_180d.csv`) are the raw automatic output:
+they also contain incidents collected since the last review, which have not
+been checked and include false positives. In every incident file, the
+`manually_reviewed_on` column gives the review date, and is empty for
+incidents not yet reviewed.
+
+How incidents are reviewed, the criteria, and every decision (including
+why each removed article was removed) are in
+[`data/manual_review/`](data/manual_review/README.md).
+
 ## How the three sources differ
 
 - **CC-NEWS** (`ccnews_collector.py`) has no keyword or domain search API —
@@ -57,7 +76,11 @@ plus whatever GDELT's live search independently turns up.
   entry for the full story. `IncidentDatabase` merges both formats
   transparently for candidate exports/lookups — nothing else needs to know
   about the split.
+- **`data/exports/incidents_reviewed.csv`** — the curated list: only
+  incidents confirmed in a manual review (see "Start here" above).
 - **`data/exports/incidents_full.csv`** and `incidents_{10d,30d,180d}.csv` —
+  automatic output, including incidents not yet manually reviewed (empty
+  `manually_reviewed_on` column);
   validated incidents as flat CSV, full history plus rolling windows. Only
   written once there's at least one validated incident to export.
 - **`data/exports/candidates_full.csv`** / `candidates_10d.csv` — borderline

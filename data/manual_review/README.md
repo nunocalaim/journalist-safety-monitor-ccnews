@@ -20,6 +20,11 @@ are the ones collected since the last review. Append their decisions to
 
 ## What the pipeline does with these decisions
 
+- Every run writes `data/exports/incidents_reviewed.csv`: only incidents
+  kept or retyped here, the curated list to use for analysis. All incident
+  exports carry a `manually_reviewed_on` column (empty = not yet reviewed).
+  After a review, update the "Last review" date in the main README's
+  "Start here" section.
 - **remove**: the incident is deleted from `data/incidents.db` and recorded
   as `rejected` in a candidates fragment (reason starting "manual review").
   `IncidentDatabase.bulk_insert_incidents` skips this URL on every later

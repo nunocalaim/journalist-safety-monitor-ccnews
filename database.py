@@ -335,6 +335,17 @@ class IncidentDatabase:
             if column not in existing_columns:
                 self.conn.execute(f"ALTER TABLE incidents ADD COLUMN {column} {definition}")
     
+    def manually_reviewed_dates(self) -> Dict[str, str]:
+        """URL -> date of the manual review that kept (or retyped) it."""
+        if not self.manual_review_path.exists():
+            return {}
+        with open(self.manual_review_path, newline='', encoding='utf-8') as f:
+            return {
+                row['url']: row.get('reviewed_on', '')
+                for row in csv.DictReader(f)
+                if row.get('decision') in ('keep', 'retype')
+            }
+
     def manually_removed_urls(self) -> set:
         """URLs a manual review decided are not incidents. Read fresh on
         each call (the file is small), so a review committed between runs
@@ -610,8 +621,19 @@ class IncidentDatabase:
         
         return [dict(row) for row in cursor.fetchall()]
     
-    def export_to_csv(self, filepath: str, days: Optional[int] = None, validation_status: Optional[str] = None):
-        """Export incidents to CSV"""
+    def export_to_csv(
+        self,
+        filepath: str,
+        days: Optional[int] = None,
+        validation_status: Optional[str] = None,
+        reviewed_only: bool = False,
+    ):
+        """Export incidents to CSV.
+
+        Every export gets a manually_reviewed_on column (blank = not yet
+        hand-reviewed, see data/manual_review/README.md). reviewed_only
+        keeps just the hand-reviewed incidents: the curated list.
+        """
         validation_clause, validation_params = self._validation_filter(validation_status)
         if days:
             cursor = self.conn.execute('''
@@ -628,18 +650,26 @@ class IncidentDatabase:
                 ORDER BY COALESCE(date(published_date), date(collected_at)) DESC
             '''.format(validation_clause=validation_clause), validation_params)
         
-        rows = cursor.fetchall()
+        reviewed_on = self.manually_reviewed_dates()
+        rows = []
+        for row in cursor.fetchall():
+            row = dict(row)
+            row['manually_reviewed_on'] = reviewed_on.get(row['url'], '')
+            if reviewed_only and not row['manually_reviewed_on']:
+                continue
+            rows.append(row)
         if not rows:
             logger.warning(f"No data to export to {filepath}")
             return
-        
+
         Path(filepath).parent.mkdir(parents=True, exist_ok=True)
-        
+
+        fieldnames = [description[0] for description in cursor.description] + ['manually_reviewed_on']
         with open(filepath, 'w', newline='', encoding='utf-8') as f:
-            writer = csv.DictWriter(f, fieldnames=[description[0] for description in cursor.description])
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             for row in rows:
-                writer.writerow(dict(row))
+                writer.writerow(row)
         
         logger.info(f"Exported {len(rows)} incidents to {filepath}")
 

@@ -400,3 +400,31 @@ def test_manually_removed_url_is_not_reinserted_or_exported_as_candidate(tmp_pat
         assert "https://example.com/removed" not in export_path.read_text()
     finally:
         db.close()
+
+
+def test_reviewed_only_export_lists_just_hand_reviewed_incidents(tmp_path):
+    review_dir = tmp_path / "manual_review"
+    review_dir.mkdir()
+    (review_dir / "reviews.csv").write_text(
+        "url,reviewed_on,decision,original_type,final_type,reason_code,note\n"
+        "https://example.com/reviewed,2026-12-08,keep,DETENTION,DETENTION,,\n",
+        encoding="utf-8",
+    )
+    db = IncidentDatabase(db_path=str(tmp_path / "incidents.db"))
+    try:
+        db.bulk_insert_incidents([
+            _incident("https://example.com/reviewed", days_ago=0, title="Reviewed journalist detention"),
+            _incident("https://example.com/new", days_ago=0, title="Brand new unrelated journalist arrest story"),
+        ])
+        full, curated = tmp_path / "full.csv", tmp_path / "reviewed.csv"
+        db.export_to_csv(str(full))
+        db.export_to_csv(str(curated), reviewed_only=True)
+
+        full_text, curated_text = full.read_text(), curated.read_text()
+        assert "manually_reviewed_on" in full_text.splitlines()[0]
+        assert "https://example.com/new" in full_text
+        assert "https://example.com/reviewed" in curated_text
+        assert "https://example.com/new" not in curated_text
+        assert "2026-12-08" in curated_text
+    finally:
+        db.close()

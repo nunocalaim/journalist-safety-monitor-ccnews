@@ -245,7 +245,9 @@ SPANISH = LanguageTerms(
         # block repeats "Redacción La Prensa <section>" next to other
         # stories' headlines, which validated football results and a court
         # case as killings.
-        r"\bredacci[oó]n\s+la\s+prensa\b",
+        # El Heraldo (same Honduran publishing group, same layout) found
+        # 2026-12-08 with "Redacción El Heraldo Videos Sucesos".
+        r"\bredacci[oó]n\s+(?:la\s+prensa|el\s+heraldo)\b",
         r"\b(?:autor|autora|por)\s*:?\s+redacci[oó]n\b",
         r"[–|-]\s*peri[oó]dico\s+\w+",
         r"\bnota del?\s+(?:la\s+)?editor(?:a)?\b",
@@ -267,6 +269,9 @@ SPANISH = LanguageTerms(
         r"\b(?:art[ií]culo|columna|libro|cr[oó]nica)\s+(?:del|de\s+la)\s+periodista\b",
         # Venue / organization names that contain a media term.
         r"\bclub\s+de\s+periodistas\b",
+        # "la cena de corresponsales de la Casa Blanca" -- three Spanish
+        # White House security stories typed KILLING (2026-12-08).
+        r"\b(?:cena|asociaci[oó]n)\s+de\s+(?:los\s+)?corresponsales\b",
         r"\basociaci[oó]n\s+de\s+corresponsales\b",
     ],
 )
@@ -496,6 +501,13 @@ ITALIAN = LanguageTerms(
     non_victim_subject_patterns=[
         r"\bsecondo\s+(?:il|la|lo|l'|i|le|gli)\s*(?:\S+\s+){0,2}?(?:giornale|giornalista|testata|redazione|cronista|corrispondente)\b",
         r"\b(?:il|la)\s+(?:giornale|testata|redazione)\s+(?:\S+\s+){0,2}?(?:riporta|riferisce|scrive|ha scritto|ha riportato|ha riferito)\b",
+        # "in un'intervista a 'Il Giornale'" (2026-12-08).
+        r"\bintervista\s+(?:a|al|alla|con)\s+['‘’\"«]?\s*(?:il\s+|la\s+)?(?:giornale|testata|giornalista)\b",
+        # "scomparso" also means "passed away": obituary phrasing, not a
+        # disappearance. Found 2026-12-08: memorials for Corrado Augias
+        # and Paolo Graldi, "il grande giornalista recentemente scomparso".
+        r"\b(?:recentemente|da\s+poco|improvvisamente|prematuramente)\s+scompars[oaie]\b",
+        r"\bscompars[oaie]\s+(?:lo\s+scorso|la\s+scorsa|il\s+\d|nel\s+\d{4}|a\s+\d+\s+anni|all'et[aà])",
         r"\bha\s+(?:detto|dichiarato|raccontato|spiegato|riferito)\s+(?:al|alla|ai|alle)\s+(?:\S+\s+){0,2}?(?:giornale|giornalisti|cronisti|testata|redazione)\b",
     ],
 )
@@ -598,6 +610,12 @@ FRENCH = LanguageTerms(
     # LanguageTerms.non_victim_subject_patterns).
     non_victim_subject_patterns=[
         r"\b(?:selon|d'apr[eè]s)\s+(?:le|la|les|l')\s*(?:\S+\s+){0,2}?(?:journal|m[eé]dia|m[eé]dias|r[eé]daction|cha[iî]ne de t[eé]l[eé]vision|station de radio|journaliste|reporter|correspondant|correspondante|chroniqueur)\b",
+        # Masthead recap, not a newsroom under attack (2026-12-08: "la
+        # rédaction de « Libération » récapitule les principales actualités"
+        # next to "Kyiv massivement attaqué").
+        r"\bla\s+r[eé]daction\b(?:\s+\S+){0,4}?\s+(?:r[eé]capitule|r[eé]sume|vous\s+propose|a\s+s[eé]lectionn[eé])\b",
+        # "disparu" also means "died": obituary phrasing, not a disappearance.
+        r"\bdisparue?s?\s+(?:le\s+\d|à\s+l'[âa]ge|à\s+\d+\s+ans|en\s+\d{4})",
         r"\b(?:a|ont)\s+(?:indiqu[eé]|d[eé]clar[eé]|confi[eé]|dit|racont[eé]|expliqu[eé])\s+(?:au|[aà]\s+la|aux)\s+(?:\S+\s+){0,2}?(?:journal|m[eé]dia|journalistes|cha[iî]ne de t[eé]l[eé]vision|station de radio)\b",
     ],
 )

@@ -78,6 +78,9 @@ def row_to_article(row: Dict) -> Dict:
         "title": row.get("title", ""),
         "description": row.get("description", "") or "",
         "language": row.get("language", "") or "",
+        # Lets the validator date "killed in 2012"-style mentions against
+        # the article's own year rather than today's.
+        "published_date": row.get("published_date", "") or "",
     }
 
 

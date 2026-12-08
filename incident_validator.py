@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 import re
 from typing import Dict, List, Optional
 
@@ -315,6 +316,12 @@ ENGLISH_NON_VICTIM_SUBJECT_PATTERNS = [
     # Venue / outlet names containing a media term.
     r"\b(?:white house\s+)?correspondents?['’]?\s*(?:'s\s+)?(?:association|club|dinner)\b",
     r"\bthe hollywood reporter\b",
+    # Found 2026-12-08: "followed reports by The Sun, a British tabloid
+    # newspaper, that..." (three Thomas Markle stories typed DETENTION).
+    r"\breports?\s+(?:by|from|in)\s+(?:the\s+)?(?:[\w'.-]+,?\s+){0,4}?(?:a\s+|an\s+|the\s+)?(?:[\w'-]+\s+){0,2}?(?:newspaper|broadcaster|news outlet)\b",
+    # Not a subject phrase but the same masking job: a camera "shot" is not
+    # gunfire ("correspondent ... was preparing for a live shot").
+    r"\b(?:live|camera|photo|video)\s+shots?\b",
 ]
 
 # The "killing of a journalist"-style nominal frame ("harm-noun of subject")
@@ -446,8 +453,10 @@ def validate_incident(article: dict) -> IncidentValidation:
             evidence_text=retrospective_sentence,
         )
 
+    reference_year = _reference_year(article)
+    past_dated: list[str] = []
     for sentence in sentences:
-        positive = _find_positive_incident_frame(sentence, compiled)
+        positive = _find_positive_incident_frame(sentence, compiled, reference_year, past_dated)
         if positive:
             incident_type, subject, action = positive
             return IncidentValidation(
@@ -459,6 +468,15 @@ def validate_incident(article: dict) -> IncidentValidation:
                 matched_subject=subject,
                 matched_action=action,
             )
+
+    if past_dated:
+        return IncidentValidation(
+            status="candidate",
+            incident_type=None,
+            severity=None,
+            reason="harm to media subject dated to a past year",
+            evidence_text=past_dated[0].strip(),
+        )
 
     if _has_source_attribution(text, compiled.terms) and _has_any_harm_action(text, compiled.terms):
         return IncidentValidation(
@@ -587,7 +605,86 @@ def _is_retrospective_context(text: str, terms: LanguageTerms) -> bool:
     return any(re.search(pattern, lowered) for pattern in terms.retrospective_patterns)
 
 
-def _find_positive_incident_frame(sentence: str, compiled: _CompiledLanguage) -> Optional[tuple[str, str, str]]:
+# A four-digit year near the matched harm term that is earlier than the
+# article's own year means the sentence is recalling an old case, not
+# reporting a new one. Found 2026-12-08: ~13 of 66 recent incidents were
+# passing mentions -- "Austin Tice, who was abducted in Syria in 2012" in
+# three stories about an arrested Syrian ex-general, "murdered ... Jamal
+# Khashoggi in 2018" in an opinion column, "Hugo Bustíos, asesinado en
+# 1988", Kim Wall, Marie Colvin, Walter Tobagi. Checked per matched
+# sentence, not per article (unlike retrospective_patterns), so a current
+# story that also recalls an old case still validates on its own sentence.
+_YEAR_RE = re.compile(r"\b(19[5-9]\d|20\d\d)\b")
+# Only a year introduced as a date counts ("in 2012", "en 1988", "nel 1980",
+# "em 2017", "в 2020 году", "el 20 de enero de 2025", "in October 2025",
+# "on November 7, 2003") -- not "over 2016 statement" or "Sakharov 2025".
+# Up to three day/month tokens may sit between the date word and the year.
+_DATE_WORD_BEFORE_YEAR_RE = re.compile(
+    r"(?:^|\s)(?:in|on|of|en|el|em|no|na|nel|nell'|nei|negli|di|à|au|en|du|de|del|в|во)\s+(?:[^\s.;]+\s+){0,3}$"
+)
+# Turkish marks the date with a suffix and puts it BEFORE the verb:
+# "2011 yılında öldürüldü", "2019'da tutuklandı".
+_TURKISH_DATE_AFTER_YEAR_RE = re.compile(r"^(?:\s+yılında|['’](?:de|da|te|ta)\b)")
+# "the fifth journalist killed since 2022", "since October 7, 2023": a range
+# start next to a CURRENT killing, not the date of the harm.
+_SINCE_BEFORE_YEAR_RE = re.compile(
+    r"(?:\bsince|\bdesde|\bdal|\bdall'|\bdepuis|\bс|\bсо|\bbetween|\bentre|\bfra|\btra)\s+(?:\S+\s+){0,3}$"
+)
+_SINCE_AFTER_YEAR_RE = re.compile(r"^['’]?\w*\s+(?:beri|itibaren)\b")
+# "Maria Michelmann, born in 1989" is a birth year.
+_BIRTH_BEFORE_YEAR_RE = re.compile(
+    r"(?:\bborn|\bnacid[oa]|\bnat[oa]|\bnée?|\bnascid[oa]|\bродил\w*)\s+(?:\S+\s+){0,3}$"
+)
+_YEAR_WINDOW_BEFORE = 7  # tokens before the harm term ("In 2012, American journalist X was abducted")
+_YEAR_WINDOW_AFTER = 9  # tokens after it ("murdered ... columnist Jamal Khashoggi in 2018")
+
+
+def _reference_year(article: dict) -> int:
+    """The article's own publication year, so a backfill replaying old
+    months compares against the year the article came out, not today.
+    Every collector's date format (RFC-822, GDELT's 20260409T..., ISO,
+    localized "ven, 28 ago 2026") contains a plain four-digit year."""
+    for key in ("published_date", "date", "seendate"):
+        match = re.search(r"(?:19|20)\d\d", str(article.get(key) or ""))
+        if match:
+            return int(match.group(0))
+    return datetime.now().year
+
+
+def _action_dated_to_past_year(lowered: str, action_re: str, reference_year: int) -> bool:
+    for action_match in re.finditer(action_re, lowered):
+        before_window = " ".join(lowered[:action_match.start()].split()[-_YEAR_WINDOW_BEFORE:])
+        after_window = " ".join(lowered[action_match.end():].split()[:_YEAR_WINDOW_AFTER])
+        for window, is_before in ((before_window, True), (after_window, False)):
+            for year_match in _YEAR_RE.finditer(window):
+                if int(year_match.group(1)) >= reference_year:
+                    continue
+                preceding = " " + window[:year_match.start()]
+                following = window[year_match.end():]
+                if _SINCE_BEFORE_YEAR_RE.search(preceding) or _SINCE_AFTER_YEAR_RE.search(following):
+                    continue
+                if _BIRTH_BEFORE_YEAR_RE.search(preceding):
+                    continue
+                if _DATE_WORD_BEFORE_YEAR_RE.search(preceding) and (
+                    not is_before or following.startswith(",")
+                ):
+                    # Before the harm term only the fronted form counts
+                    # ("In 2012, journalist X was abducted"): stored text is
+                    # often headline + snippet run together, so "...armas
+                    # em 2017 Deputado detido..." would otherwise date the
+                    # repeated headline's verb.
+                    return True
+                if is_before and _TURKISH_DATE_AFTER_YEAR_RE.search(following):
+                    return True
+    return False
+
+
+def _find_positive_incident_frame(
+    sentence: str,
+    compiled: _CompiledLanguage,
+    reference_year: Optional[int] = None,
+    past_dated: Optional[list] = None,
+) -> Optional[tuple[str, str, str]]:
     terms = compiled.terms
     lowered = sentence.lower()
 
@@ -623,6 +720,10 @@ def _find_positive_incident_frame(sentence: str, compiled: _CompiledLanguage) ->
 
                 if subject_before_action or action_before_subject or nominal_frame:
                     if compiled.negated_action_re.search(unmasked):
+                        continue
+                    if reference_year and _action_dated_to_past_year(lowered, action_re, reference_year):
+                        if past_dated is not None:
+                            past_dated.append(sentence)
                         continue
                     return incident_type, subject, action
 

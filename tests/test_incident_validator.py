@@ -423,3 +423,59 @@ def test_build_negated_action_re_with_no_negation_config_never_matches():
 
     assert pattern.search("any text at all, including an empty string") is None
     assert pattern.search("") is None
+
+
+# Past-year dating and the 2026-12-08 masking additions. These need a
+# published_date, so they live outside the title-only multilanguage table.
+@pytest.mark.parametrize(
+    ("language", "text", "published_date", "expected_status", "expected_type"),
+    [
+        # An old case recalled in passing -> not a new incident.
+        ("en", "Lebanon arrests Syrian ex-general. He had been in the chain of command when American journalist Austin Tice was abducted in Syria in 2012.", "2026-12-04", "candidate", None),
+        ("en", "Saudi agents brutally murdered the Washington Post opinion columnist Jamal Khashoggi in 2018.", "2026-12-04", "candidate", None),
+        ("es", "Familiares de Hugo Bustíos, periodista asesinado en 1988, piden justicia.", "2026-12-04", "candidate", None),
+        # ...but a range start next to a current killing is not a date of harm.
+        ("en", "Mexican journalist shot dead on Monday, the fifth journalist killed in the state since 2022.", "2026-12-04", "validated", "KILLING"),
+        ("es", "Asesinan a periodista en Veracruz, el tercero desde 2024.", "2026-12-04", "validated", "KILLING"),
+        ("tr", "Gazeteci dün öldürüldü; 2022'den beri öldürülen beşinci gazeteci.", "2026-12-04", "validated", "KILLING"),
+        ("en", "Journalist killed in Gaza strike, the 2026 death toll rises.", "2026-12-04", "validated", "KILLING"),
+        ("tr", "Gazeteci 2011 yılında öldürüldü, dava sürüyor.", "2026-10-05", "candidate", None),
+        ("ru", "Журналист был убит в 2020 году в Москве.", "2026-10-19", "candidate", None),
+        # A nearby year that isn't the date of the harm must not count (real
+        # current incidents a first, looser version of this rule hid).
+        ("en", "Journalist sentenced for insulting the president over 2016 statement", "2026-04-14", "validated", "DETENTION"),
+        ("tr", "Gazeteci Selahattin Günday gözaltına alındı. Gazeteci Selahattin Günday, eski MİT görevlisi Kaşif Kozinoğlu'nun 2011 yılında ölümüne ilişkin", "2026-09-10", "validated", "DETENTION"),
+        ("pt", "Deputado detido após atingir jornalista com um tiro defendeu liberação de armas em 2017", "2026-10-22", "validated", "DETENTION"),
+        ("en", "He was arrested alongside German journalist Maria Michelmann, born in 1989, who has worked as a correspondent", "2026-09-13", "validated", "DETENTION"),
+        ("en", "Gaza journalists say they had been detained since October 7, 2023, and tortured.", "2026-08-31", "validated", "DETENTION"),
+        # Compared with the ARTICLE's year, not today's: a backfilled 2025
+        # article about a 2025 killing is still current for that article.
+        ("en", "Journalist killed in 2025 attack, court hears.", "2025-11-03", "validated", "KILLING"),
+        # Outlet names / venues / obituaries.
+        ("es", "Servicio Secreto activa protocolo; hubo un intento de asesinato durante la cena de corresponsales de la Casa Blanca del pasado 25 de abril.", "2026-11-27", "rejected", None),
+        ("es", "Muere hombre en río Guayape. Redacción El Heraldo Videos Sucesos ¿Por qué lo mataron?", "2026-12-07", "rejected", None),
+        ("it", "Il memorial dedicato al giornalista e scrittore, scomparso lo scorso 19 novembre a 91 anni.", "2026-11-28", "candidate", None),
+        ("it", "Un giallo firmato nel 1992 dal grande giornalista recentemente scomparso.", "2026-11-26", "candidate", None),
+        ("it", "Giornalista scomparso in Messico, la famiglia chiede ricerche.", "2026-11-26", "validated", "DISAPPEARANCE"),
+        ("it", "Bossetti in un'intervista a 'Il Giornale': condannato all'ergastolo, dice di essere innocente.", "2026-11-30", "rejected", None),
+        ("fr", "La rédaction de « Libération » récapitule les principales actualités : Kyiv massivement attaqué.", "2026-12-02", "rejected", None),
+        ("fr", "La rédaction de Charlie Hebdo attaquée par deux hommes armés.", "2026-12-02", "validated", "ATTACK"),
+        ("en", "The arrest followed reports by The Sun, a British tabloid newspaper, that his son had been detained.", "2026-11-29", "rejected", None),
+        ("en", "Fox News correspondent Natalie Chuck was preparing for a live shot at the terminal.", "2026-11-29", "candidate", None),
+        ("en", "Fox News correspondent shot while covering protest.", "2026-11-29", "validated", "ATTACK"),
+    ],
+)
+def test_validate_incident_dated(language, text, published_date, expected_status, expected_type):
+    result = validate_incident({"title": text, "language": language, "published_date": published_date})
+
+    assert result.status == expected_status
+    assert result.incident_type == expected_type
+
+
+def test_past_year_before_the_harm_term_needs_the_fronted_comma_form():
+    # Real stored text: headline + snippet with the headline repeated.
+    text = ("Deputado detido após atingir jornalista com um tiro defendeu liberação de armas em 2017 "
+            "Deputado detido após atingir jornalista com um tiro")
+    assert validate_incident({"title": text, "language": "pt", "published_date": "2026-10-22"}).status == "validated"
+    fronted = "In 2012, American journalist Austin Tice was abducted near Damascus."
+    assert validate_incident({"title": fronted, "language": "en", "published_date": "2026-12-01"}).status == "candidate"

@@ -68,6 +68,11 @@ plus whatever GDELT's live search independently turns up.
   others so a partial export never gets committed mislabeled as "full".
 - **`reports/report_YYYY-MM-DD.md`** — one human-readable summary per day the
   pipeline ran.
+- **`data/manual_review/`** — periodic manual reviews of the validated
+  incidents: `reviews.csv` records a dated keep/retype/remove decision per
+  incident URL, and its `README.md` holds the review criteria and history.
+  URLs marked "remove" are never re-inserted by later runs. The next review
+  only needs to cover incidents whose URL isn't in `reviews.csv` yet.
 
 ## Running it locally
 

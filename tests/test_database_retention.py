@@ -370,3 +370,33 @@ def test_purge_old_data_deletes_expired_month_data_but_not_current(tmp_path):
         assert any(current_fragment_dir.glob("*.jsonl"))
     finally:
         db.close()
+
+
+def test_manually_removed_url_is_not_reinserted_or_exported_as_candidate(tmp_path):
+    review_dir = tmp_path / "manual_review"
+    review_dir.mkdir()
+    (review_dir / "reviews.csv").write_text(
+        "url,reviewed_on,decision,original_type,final_type,reason_code,note\n"
+        "https://example.com/removed,2026-12-08,remove,KILLING,,OLD,old case\n"
+        "https://example.com/kept,2026-12-08,keep,DETENTION,DETENTION,,\n",
+        encoding="utf-8",
+    )
+    db = IncidentDatabase(db_path=str(tmp_path / "incidents.db"))
+    try:
+        new, skipped = db.bulk_insert_incidents([
+            _incident("https://example.com/removed", days_ago=0, title="Removed journalist story"),
+            _incident("https://example.com/kept", days_ago=0, title="Kept journalist story"),
+        ])
+        assert (new, skipped) == (1, 1)
+        urls = {r[0] for r in db.conn.execute("SELECT url FROM incidents")}
+        assert urls == {"https://example.com/kept"}
+
+        db.bulk_insert_candidates([
+            {"url": "https://example.com/removed", "title": "Removed", "language": "en",
+             "published_date": datetime.now().strftime("%Y-%m-%d"), "validation_status": "candidate"}
+        ])
+        export_path = tmp_path / "candidates_full.csv"
+        db.export_candidates_to_csv(str(export_path))
+        assert "https://example.com/removed" not in export_path.read_text()
+    finally:
+        db.close()

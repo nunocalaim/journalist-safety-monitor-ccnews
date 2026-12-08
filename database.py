@@ -112,6 +112,10 @@ class IncidentDatabase:
         # "data/candidates") so a differently-located db -- e.g. a test's
         # tmp_path -- gets its own isolated candidates directory too.
         self.candidates_dir = self.db_path.parent / 'candidates'
+        # Decisions from periodic manual reviews of validated incidents
+        # (see data/manual_review/README.md). Same sits-next-to-the-db
+        # reasoning as candidates_dir.
+        self.manual_review_path = self.db_path.parent / 'manual_review' / 'reviews.csv'
 
         self.create_tables()
         logger.info(f"Database initialized: {self.db_path}")
@@ -331,12 +335,28 @@ class IncidentDatabase:
             if column not in existing_columns:
                 self.conn.execute(f"ALTER TABLE incidents ADD COLUMN {column} {definition}")
     
+    def manually_removed_urls(self) -> set:
+        """URLs a manual review decided are not incidents. Read fresh on
+        each call (the file is small), so a review committed between runs
+        takes effect on the next one."""
+        if not self.manual_review_path.exists():
+            return set()
+        with open(self.manual_review_path, newline='', encoding='utf-8') as f:
+            return {row['url'] for row in csv.DictReader(f) if row.get('decision') == 'remove'}
+
     def bulk_insert_incidents(self, incidents: List[Dict]) -> Tuple[int, int]:
         """Insert multiple incidents, handling duplicates"""
         new_count = 0
         duplicate_count = 0
-        
+        # A URL removed in a manual review must not come back just because
+        # a later run (GDELT re-query, a feed still listing it) validates
+        # it again. Counted with the duplicates: it is already decided.
+        removed_urls = self.manually_removed_urls()
+
         for incident in incidents:
+            if incident.get('url') in removed_urls:
+                duplicate_count += 1
+                continue
             fingerprint = self._incident_fingerprint(incident)
             if self._has_similar_incident(incident, fingerprint):
                 duplicate_count += 1
@@ -641,7 +661,10 @@ class IncidentDatabase:
         # write-once, so the row is left in place rather than rewritten.
         # Skip it here so the article isn't listed as both.
         incident_urls = {r[0] for r in self.conn.execute('SELECT url FROM incidents')}
-        rows = [r for r in rows if r['url'] not in incident_urls]
+        # Manually reviewed and removed incidents are settled too: listing
+        # them again as borderline would only invite re-reviewing them.
+        settled_urls = incident_urls | self.manually_removed_urls()
+        rows = [r for r in rows if r['url'] not in settled_urls]
         rows.sort(key=lambda r: r['__sort_date'] or '', reverse=True)
         fieldnames = [k for k in rows[0].keys() if k != '__sort_date'] if rows else CANDIDATES_COLUMNS
 

@@ -1,0 +1,72 @@
+# Manual review of validated incidents
+
+The keyword validator (`incident_validator.py`) decides automatically which
+articles become incidents. Periodically, every incident not yet reviewed is
+read by hand (by Claude, at Nuno's request) and either kept, retyped or
+removed. Each decision is recorded in [`reviews.csv`](reviews.csv), one row
+per incident URL, with the date of the review.
+
+## Review history
+
+| Date | Incidents reviewed | Kept | Retyped | Removed | Scope |
+|---|---|---|---|---|---|
+| 2026-12-08 | 1,822 | 1,080 | 69 | 673 | Every incident in `data/incidents.db` on that date (published 2026-03 to 2026-12) |
+
+## How the next review works
+
+Review only incidents whose URL is **not** already in `reviews.csv`; those
+are the ones collected since the last review. Append their decisions to
+`reviews.csv` with the new date and add a row to the table above.
+
+## What the pipeline does with these decisions
+
+- **remove**: the incident is deleted from `data/incidents.db` and recorded
+  as `rejected` in a candidates fragment (reason starting "manual review").
+  `IncidentDatabase.bulk_insert_incidents` skips this URL on every later
+  run, so it cannot come back, and the candidates export leaves it out.
+- **retype**: the incident stays, with `final_type` as its type.
+- **keep**: no change; recorded only so the next review skips it.
+
+Decisions are by URL. The same story from another outlet is a separate URL
+and is reviewed separately.
+
+## Criteria
+
+Keep an incident when a journalist, media worker or media outlet is the
+**target** of a **new** harm event reported in the article: killed,
+detained or arrested, attacked or injured, threatened or harassed,
+censored (outlet closed, blocked, banned, raided), or missing/abducted.
+Follow-up coverage of a current case (funeral, investigation, arrest of
+suspects, release, continued detention) is kept. A journalist detained on
+charges linked to their work, or on charges commonly used against the press
+(espionage, "false information", terrorism propaganda), is kept.
+
+Remove it under one of these reason codes:
+
+| Code | Meaning | Example |
+|---|---|---|
+| `NJ` | No journalist or media victim; unrelated story | "animateur" meaning a youth worker; a stadium story |
+| `NV` | A journalist is present but is not the victim: source, byline, interviewer, witness, commentator, perpetrator, or someone posing as a journalist | "told reporters", "the journalist revealed that...", journalists witnessing an execution |
+| `OLD` | An old case recalled, or a later development in one (trial, sentence, anniversary, film, book) | Politkovskaya 20th anniversary; David Rohde's 2008 kidnapper sentenced |
+| `STAT` | Statistics, annual or monthly reports, general statements, opinion pieces with no specific new incident | UNESCO impunity report; World Press Freedom Day tributes |
+| `BOIL` | Page boilerplate or a sidebar headline from another article | related-links blocks, newsletter roundups, byline lines |
+| `CRIME` | A journalist arrested or convicted for an ordinary crime unrelated to their work | sexual abuse, fraud, drug trafficking, illegal betting |
+| `ACC` | Accidental death or injury, or an obituary | news helicopter crash, journalists lost at sea, house fire, dog attack |
+| `FIC` | Fiction, film, books, TV shows | a thriller about a journalist |
+
+Retype (`T=TYPE` in the review notes) when the incident is real but the
+automatic type is wrong; for example a "suspect arrested over the
+kidnapping" is the kidnapping (ATTACK), not a DETENTION.
+
+Judgement calls made in the 2026-12-08 review, so later reviews stay
+consistent:
+
+- A domestic killing of a journalist with no link to their work is `NJ`.
+- Accidents during coverage (helicopter crash, boat lost at sea) are `ACC`.
+- Releases of detained journalists are kept, as DETENTION.
+- An ongoing detention reported again (hunger strike, prison conditions,
+  calls for release) is kept.
+- Pre-trial and trial developments in killings from earlier years are
+  `OLD`; developments in cases from the same year are kept.
+- Verbal attacks, stigmatisation and AI videos depicting violence against
+  journalists by officials are kept as THREAT.

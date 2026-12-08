@@ -330,10 +330,9 @@ class JournalistSafetyMonitor:
     def export_data(self, skip_full_candidates_export: bool = False):
         logger.info("Exporting data...")
         self.db.export_to_csv('data/exports/incidents_full.csv', validation_status='validated')
-        # The curated list: only incidents a manual review kept or retyped
-        # (data/manual_review/). The one to point researchers to; the
-        # other incident exports also include not-yet-reviewed automatic
-        # results, marked by a blank manually_reviewed_on column.
+        # Subset that has passed the periodic manual quality check
+        # (data/manual_review/). The main dataset is incidents_full.csv;
+        # its manually_reviewed_on column marks the same incidents.
         self.db.export_to_csv(
             'data/exports/incidents_reviewed.csv', validation_status='validated', reviewed_only=True
         )

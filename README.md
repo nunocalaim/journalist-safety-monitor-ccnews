@@ -11,24 +11,30 @@ combines both approaches rather than just comparing them.
 See [PLAN.md](PLAN.md) for the full design history and a dated log of every
 major decision, including the comparison that led to combining the two.
 
-## Start here: which file to use
+## Start here: the data
 
-**For research and analysis, use
-[`data/exports/incidents_reviewed.csv`](data/exports/incidents_reviewed.csv).**
-It contains only incidents that have been read and confirmed by hand
-(kept, or kept with a corrected type). Last review: **2026-12-08**, covering
-every incident collected up to that date.
+![Last updated](https://img.shields.io/github/last-commit/nunocalaim/journalist-safety-monitor-ccnews/main?path=data%2Fexports&label=last%20updated)
+&nbsp; **Last manual quality check:** 8 December 2026
 
-The other incident files (`incidents_full.csv`, `incidents_10d.csv`,
-`incidents_30d.csv`, `incidents_180d.csv`) are the raw automatic output:
-they also contain incidents collected since the last review, which have not
-been checked and include false positives. In every incident file, the
-`manually_reviewed_on` column gives the review date, and is empty for
-incidents not yet reviewed.
+**The incident dataset is
+[`data/exports/incidents_full.csv`](data/exports/incidents_full.csv).**
+It is updated automatically several times a day: the pipeline collects news
+articles from CC-NEWS, RSS feeds and GDELT, and a rule-based validator keeps
+the ones that report harm to a journalist, media worker or outlet. Rolling
+windows of the same data are in `incidents_10d.csv`, `incidents_30d.csv` and
+`incidents_180d.csv`.
 
-How incidents are reviewed, the criteria, and every decision (including
-why each removed article was removed) are in
-[`data/manual_review/`](data/manual_review/README.md).
+On top of the automatic validation, the incidents are periodically checked
+by hand as an additional quality-control step: false positives are removed
+(and never re-added by later runs), and wrong incident types are corrected.
+The `manually_reviewed_on` column shows when an incident passed this check;
+it is empty for incidents collected since the last check, which have been
+validated automatically only.
+[`incidents_reviewed.csv`](data/exports/incidents_reviewed.csv) holds just
+the incidents that have passed it.
+
+The quality-check criteria, and the decision and reason for every checked
+incident, are in [`data/manual_review/`](data/manual_review/README.md).
 
 ## How the three sources differ
 
@@ -76,11 +82,9 @@ plus whatever GDELT's live search independently turns up.
   entry for the full story. `IncidentDatabase` merges both formats
   transparently for candidate exports/lookups — nothing else needs to know
   about the split.
-- **`data/exports/incidents_reviewed.csv`** — the curated list: only
-  incidents confirmed in a manual review (see "Start here" above).
 - **`data/exports/incidents_full.csv`** and `incidents_{10d,30d,180d}.csv` —
-  automatic output, including incidents not yet manually reviewed (empty
-  `manually_reviewed_on` column);
+  the incident dataset (see "Start here" above); `manually_reviewed_on`
+  marks the incidents that have passed the manual quality check;
   validated incidents as flat CSV, full history plus rolling windows. Only
   written once there's at least one validated incident to export.
 - **`data/exports/candidates_full.csv`** / `candidates_10d.csv` — borderline
@@ -91,11 +95,13 @@ plus whatever GDELT's live search independently turns up.
   others so a partial export never gets committed mislabeled as "full".
 - **`reports/report_YYYY-MM-DD.md`** — one human-readable summary per day the
   pipeline ran.
-- **`data/manual_review/`** — periodic manual reviews of the validated
-  incidents: `reviews.csv` records a dated keep/retype/remove decision per
-  incident URL, and its `README.md` holds the review criteria and history.
-  URLs marked "remove" are never re-inserted by later runs. The next review
-  only needs to cover incidents whose URL isn't in `reviews.csv` yet.
+- **`data/exports/incidents_reviewed.csv`** — the subset of incidents that
+  have already passed the manual quality check.
+- **`data/manual_review/`** — the manual quality check: `reviews.csv`
+  records a dated keep/retype/remove decision per incident URL, and its
+  `README.md` holds the criteria and history. URLs marked "remove" are never
+  re-inserted by later runs. Each check only needs to cover incidents whose
+  URL isn't in `reviews.csv` yet.
 
 ## Running it locally
 

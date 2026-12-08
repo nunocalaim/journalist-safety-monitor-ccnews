@@ -1,30 +1,34 @@
-# Manual review of validated incidents
+# Manual quality check of incidents
 
-The keyword validator (`incident_validator.py`) decides automatically which
-articles become incidents. Periodically, every incident not yet reviewed is
-read by hand (by Claude, at Nuno's request) and either kept, retyped or
-removed. Each decision is recorded in [`reviews.csv`](reviews.csv), one row
-per incident URL, with the date of the review.
+The incident dataset is produced automatically: the pipeline collects
+articles several times a day and the rule-based validator
+(`incident_validator.py`) decides which ones report an incident. As an
+additional quality-control step on top of that, the incidents are
+periodically read by hand (by Claude, at Nuno's request) and each one is
+kept, given a corrected type, or removed as a false positive. Every decision
+is recorded in [`reviews.csv`](reviews.csv), one row per incident URL, with
+the date of the check. Findings from these checks also feed back into the
+validator rules.
 
-## Review history
+## Check history
 
-| Date | Incidents reviewed | Kept | Retyped | Removed | Scope |
+| Date | Incidents checked | Kept | Retyped | Removed | Scope |
 |---|---|---|---|---|---|
 | 2026-12-08 | 1,822 | 1,080 | 69 | 673 | Every incident in `data/incidents.db` on that date (published 2026-03 to 2026-12) |
 
-## How the next review works
+## How the next check works
 
-Review only incidents whose URL is **not** already in `reviews.csv`; those
-are the ones collected since the last review. Append their decisions to
-`reviews.csv` with the new date and add a row to the table above.
+Check only incidents whose URL is **not** already in `reviews.csv`; those
+are the ones collected since the last check. Append their decisions to
+`reviews.csv` with the new date, add a row to the table above, and update
+the "Last manual quality check" date in the main README.
 
 ## What the pipeline does with these decisions
 
-- Every run writes `data/exports/incidents_reviewed.csv`: only incidents
-  kept or retyped here, the curated list to use for analysis. All incident
-  exports carry a `manually_reviewed_on` column (empty = not yet reviewed).
-  After a review, update the "Last review" date in the main README's
-  "Start here" section.
+- All incident exports carry a `manually_reviewed_on` column: the date an
+  incident passed this check, empty for incidents collected since the last
+  one. Every run also writes `data/exports/incidents_reviewed.csv`, the
+  subset that has passed it.
 - **remove**: the incident is deleted from `data/incidents.db` and recorded
   as `rejected` in a candidates fragment (reason starting "manual review").
   `IncidentDatabase.bulk_insert_incidents` skips this URL on every later
@@ -63,7 +67,7 @@ Retype (`T=TYPE` in the review notes) when the incident is real but the
 automatic type is wrong; for example a "suspect arrested over the
 kidnapping" is the kidnapping (ATTACK), not a DETENTION.
 
-Judgement calls made in the 2026-12-08 review, so later reviews stay
+Judgement calls made in the 2026-12-08 check, so later checks stay
 consistent:
 
 - A domestic killing of a journalist with no link to their work is `NJ`.

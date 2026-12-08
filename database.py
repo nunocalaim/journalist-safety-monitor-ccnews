@@ -112,7 +112,7 @@ class IncidentDatabase:
         # "data/candidates") so a differently-located db -- e.g. a test's
         # tmp_path -- gets its own isolated candidates directory too.
         self.candidates_dir = self.db_path.parent / 'candidates'
-        # Decisions from periodic manual reviews of validated incidents
+        # Decisions from the periodic manual quality check of incidents
         # (see data/manual_review/README.md). Same sits-next-to-the-db
         # reasoning as candidates_dir.
         self.manual_review_path = self.db_path.parent / 'manual_review' / 'reviews.csv'
@@ -631,8 +631,8 @@ class IncidentDatabase:
         """Export incidents to CSV.
 
         Every export gets a manually_reviewed_on column (blank = not yet
-        hand-reviewed, see data/manual_review/README.md). reviewed_only
-        keeps just the hand-reviewed incidents: the curated list.
+        through the manual quality check, see data/manual_review/README.md).
+        reviewed_only keeps just the incidents that have passed it.
         """
         validation_clause, validation_params = self._validation_filter(validation_status)
         if days:

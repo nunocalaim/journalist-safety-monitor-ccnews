@@ -1,3 +1,4 @@
+import csv
 import json
 import sqlite3
 from datetime import datetime, timedelta
@@ -426,5 +427,26 @@ def test_reviewed_only_export_lists_just_hand_reviewed_incidents(tmp_path):
         assert "https://example.com/reviewed" in curated_text
         assert "https://example.com/new" not in curated_text
         assert "2026-12-08" in curated_text
+    finally:
+        db.close()
+
+
+def test_export_includes_event_id_from_article_events(tmp_path):
+    review_dir = tmp_path / "manual_review"
+    review_dir.mkdir()
+    (review_dir / "article_events.csv").write_text(
+        "url,event_id,assigned_on\nhttps://example.com/a,mx-2026-06-11-test,2026-12-09\n", encoding="utf-8"
+    )
+    db = IncidentDatabase(db_path=str(tmp_path / "incidents.db"))
+    try:
+        db.bulk_insert_incidents([
+            _incident("https://example.com/a", days_ago=0, title="Journalist A detained"),
+            _incident("https://example.com/b", days_ago=0, title="Totally different reporter arrested elsewhere"),
+        ])
+        out = tmp_path / "full.csv"
+        db.export_to_csv(str(out))
+        rows = list(csv.DictReader(open(out, encoding="utf-8")))
+        by_url = {r["url"]: r["event_id"] for r in rows}
+        assert by_url == {"https://example.com/a": "mx-2026-06-11-test", "https://example.com/b": ""}
     finally:
         db.close()

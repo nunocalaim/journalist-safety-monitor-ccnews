@@ -116,6 +116,9 @@ class IncidentDatabase:
         # (see data/manual_review/README.md). Same sits-next-to-the-db
         # reasoning as candidates_dir.
         self.manual_review_path = self.db_path.parent / 'manual_review' / 'reviews.csv'
+        # Article -> event grouping (several articles reporting the same
+        # incident share one event_id), maintained during the manual check.
+        self.article_events_path = self.db_path.parent / 'manual_review' / 'article_events.csv'
 
         self.create_tables()
         logger.info(f"Database initialized: {self.db_path}")
@@ -345,6 +348,13 @@ class IncidentDatabase:
                 for row in csv.DictReader(f)
                 if row.get('decision') in ('keep', 'retype')
             }
+
+    def article_event_ids(self) -> Dict[str, str]:
+        """URL -> event_id from data/manual_review/article_events.csv."""
+        if not self.article_events_path.exists():
+            return {}
+        with open(self.article_events_path, newline='', encoding='utf-8') as f:
+            return {row['url']: row.get('event_id', '') for row in csv.DictReader(f)}
 
     def manually_removed_urls(self) -> set:
         """URLs a manual review decided are not incidents. Read fresh on
@@ -651,10 +661,12 @@ class IncidentDatabase:
             '''.format(validation_clause=validation_clause), validation_params)
         
         reviewed_on = self.manually_reviewed_dates()
+        event_ids = self.article_event_ids()
         rows = []
         for row in cursor.fetchall():
             row = dict(row)
             row['manually_reviewed_on'] = reviewed_on.get(row['url'], '')
+            row['event_id'] = event_ids.get(row['url'], '')
             if reviewed_only and not row['manually_reviewed_on']:
                 continue
             rows.append(row)
@@ -664,7 +676,7 @@ class IncidentDatabase:
 
         Path(filepath).parent.mkdir(parents=True, exist_ok=True)
 
-        fieldnames = [description[0] for description in cursor.description] + ['manually_reviewed_on']
+        fieldnames = [description[0] for description in cursor.description] + ['manually_reviewed_on', 'event_id']
         with open(filepath, 'w', newline='', encoding='utf-8') as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()

@@ -35,6 +35,12 @@ the incidents that have passed it.
 
 The quality-check criteria, and the decision and reason for every checked
 incident, are in [`data/manual_review/`](data/manual_review/README.md).
+Incidents are counted per article (to show how much coverage each received);
+the `event_id` column groups articles that report the same incident, for
+counting distinct incidents.
+
+Comparisons with other monitors are in [`analysis/`](analysis/), starting
+with [journalists killed in 2026 vs CPJ, RSF and UNESCO](analysis/killings_2026/README.md).
 
 ## Suggest a news source or RSS feed
 

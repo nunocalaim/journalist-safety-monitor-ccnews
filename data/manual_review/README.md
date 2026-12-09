@@ -16,6 +16,7 @@ validator rules.
 |---|---|---|---|---|---|
 | 2026-12-08 | 1,822 | 1,080 | 69 | 673 | Every incident in `data/incidents.db` on that date (published 2026-03 to 2026-12) |
 | 2026-12-09 | 13 | 2 | 6 | 5 | 10 articles newly validated after the validator fixes from the CPJ/RSF/UNESCO comparison, plus 3 KILLING articles found to be non-fatal attacks while grouping events |
+| 2026-12-09 | 98 | 54 | 12 | 32 | Arabic articles newly validated when Arabic support was added (re-run over the ~68,000 stored Arabic articles) |
 
 ## How the next check works
 

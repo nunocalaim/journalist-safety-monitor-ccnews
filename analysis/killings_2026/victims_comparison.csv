@@ -13,23 +13,23 @@ Juan David Gámez,2026-03-18,MX,,yes,yes,covered,not collected,,,
 "Julito ""Jaz"" Calo",2026-03-20,PH,,yes,,covered,not collected,,,
 Hussain Hamood,2026-03-25,LB,yes,,yes,covered,not collected,,,
 Abdelsamad Qadi,2026-03-26,YE,,yes,,covered,not collected,,,
-Ali Shoaib,2026-03-28,LB,yes,,yes,covered,captured (curated incident),lb-2026-03-28-strike,27,
-Fatima Ftouni,2026-03-28,LB,yes,yes,yes,covered,captured (curated incident),lb-2026-03-28-strike,27,same strike as Ali Shoaib: event captured (27 articles); her name only appears in 5 rejected copies of one headline
-Mohamad Ftouni,2026-03-28,LB,yes,yes,yes,covered,captured (curated incident),lb-2026-03-28-strike,27,same strike as Ali Shoaib: event captured (27 articles); his name only appears in 5 rejected copies of one headline
+Ali Shoaib,2026-03-28,LB,yes,,yes,covered,captured (curated incident),lb-2026-03-28-strike,36,
+Fatima Ftouni,2026-03-28,LB,yes,yes,yes,covered,captured (curated incident),lb-2026-03-28-strike,36,same strike as Ali Shoaib: event captured (27 articles); her name only appears in 5 rejected copies of one headline
+Mohamad Ftouni,2026-03-28,LB,yes,yes,yes,covered,captured (curated incident),lb-2026-03-28-strike,36,same strike as Ali Shoaib: event captured (27 articles); his name only appears in 5 rejected copies of one headline
 Marwan Harzallah,2026-03-28,PS,yes,,,covered,not collected,,,
 Suzan Khalil,2026-04-08,LB,yes,,,covered,not collected,,,
 Ghada Dayekh,2026-04-08,LB,yes,,,covered,not collected,,,
-Mohammed Washah,2026-04-08,PS,yes,,yes,covered,captured (curated incident),ps-2026-04-08-mohammed-washah,14,
+Mohammed Washah,2026-04-08,PS,yes,,yes,covered,captured (curated incident),ps-2026-04-08-mohammed-washah,19,
 RJ Nichole Ledesma,2026-04-19,PH,yes,yes,yes,covered,"collected, not validated",,,"2 articles collected (""Statement on the Killing of RJ Nichole Ledesma""; World Press Freedom Day statement), both rejected by the validator"
 Joe Nam,2026-04-19,UG,,yes,,covered,captured (curated incident),ug-2026-04-19-joe-nam,1,
-Amal Khalil,2026-04-22,LB,yes,yes,yes,covered,captured (curated incident),lb-2026-04-22-amal-khalil,45,
+Amal Khalil,2026-04-22,LB,yes,yes,yes,covered,captured (curated incident),lb-2026-04-22-amal-khalil,52,
 Carlos Humberto Cal Ical,2026-04-26,GT,yes,yes,yes,covered,not collected,,,
 Mateo Pérez Rueda,2026-05-05,CO,yes,yes,yes,covered,captured (curated incident),co-2026-05-05-mateo-perez,15,
 Aimable Karasira Uzaramba,2026-05-06,RW,yes,,,covered,"collected, not validated",,,"1 Italian article collected (""La morte del dissidente Karasira""), rejected: ""dissidente"" is not a media term"
 Nestor Micator,2026-05-21,PH,yes,,yes,covered,captured (curated incident),ph-2026-05-21-nestor-micator,1,
 Fadi al-Meghari,2026-05-26,PS,yes,,,covered,not collected,,,
-Cristian Herrera Nariño,2026-06-06,CO,yes,yes,yes,covered,captured (curated incident),co-2026-06-06-cristian-herrera,19,
-Luis Ángel López Valdez,2026-06-11,MX,yes,yes,yes,covered,captured (curated incident),mx-2026-06-11-luis-angel-lopez,18,
+Cristian Herrera Nariño,2026-06-06,CO,yes,yes,yes,covered,captured (curated incident),co-2026-06-06-cristian-herrera,20,
+Luis Ángel López Valdez,2026-06-11,MX,yes,yes,yes,covered,captured (curated incident),mx-2026-06-11-luis-angel-lopez,19,
 Mohammed Aydah,2026-06-24,YE,yes,yes,yes,covered,captured (curated incident),ye-2026-06-24-mohammed-aydah,1,"1 article (Times of India): first held back as ""retrospective""; captured after the 2026-12-09 headline fix"
 Manuel Alejandro Moreno Serna,2026-07-03,MX,yes,yes,yes,outside (collection gap Jul 2026),not collected,,,
 Roxana Guzmán,2026-07-03,MX,yes,yes,yes,outside (collection gap Jul 2026),partly captured (abduction only),,,"abduction captured (8 ATTACK incidents, 49 candidates, June); her death falls in the July collection gap"

@@ -98,11 +98,17 @@ filtered out:
 - Others in the Philippines (2), Yemen (2), Somalia (2), Mexico (2), Iran,
   Guatemala, Haiti, Ecuador, Ukraine.
 
-**Coverage per event (articles in our curated data):** Amal Khalil 45; the
-28 March strike in Lebanon (Ali Shoaib, Fatima and Mohamad Ftouni) 27;
-Cristian Herrera 19; Luis Ángel López 18; Mateo Pérez Rueda 15; Mohammed
-Washah 14. Joe Nam, Nestor Micator, Tomás Beltrán and Camilo Rodríguez have
-1 article each.
+**Coverage per event (articles in our curated data, after Arabic support
+was added):** Amal Khalil 52; the 28 March strike in Lebanon (Ali Shoaib,
+Fatima and Mohamad Ftouni) 36; Cristian Herrera 20; Luis Ángel López 19;
+Mohammed Washah 19; Mateo Pérez Rueda 15. Joe Nam, Nestor Micator, Tomás
+Beltrán and Camilo Rodríguez have 1 article each.
+
+**Arabic support (added 2026-12-09)** brought 29 Arabic articles into these
+killing events, but no new victims: none of the missed Lebanese and
+Palestinian names appear in the stored Arabic articles. Those killings are
+from March–May, before the Arabic sites in our Common Crawl list were being
+collected (August onward), so that gap is about collection, not language.
 
 **17 killings in our data are on none of the three lists**
 (`our_events_not_listed.csv`). They include Ahmed Washah (Al Jazeera

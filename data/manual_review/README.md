@@ -15,6 +15,7 @@ validator rules.
 | Date | Incidents checked | Kept | Retyped | Removed | Scope |
 |---|---|---|---|---|---|
 | 2026-12-08 | 1,822 | 1,080 | 69 | 673 | Every incident in `data/incidents.db` on that date (published 2026-03 to 2026-12) |
+| 2026-12-09 | 13 | 2 | 6 | 5 | 10 articles newly validated after the validator fixes from the CPJ/RSF/UNESCO comparison, plus 3 KILLING articles found to be non-fatal attacks while grouping events |
 
 ## How the next check works
 
@@ -24,6 +25,10 @@ are the ones collected since the last check. Append their decisions to
 the "Last manual quality check" date in the main README.
 
 ## What the pipeline does with these decisions
+
+- When the validator rules change and stored articles are re-validated, a
+  manually checked incident keeps its manual decision: the re-run only adds
+  or changes incidents that haven't been checked yet.
 
 - All incident exports carry a `manually_reviewed_on` column: the date an
   incident passed this check, empty for incidents collected since the last

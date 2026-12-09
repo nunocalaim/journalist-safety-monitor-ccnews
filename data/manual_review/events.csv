@@ -1,5 +1,6 @@
 event_id,event_type,event_date,country,victims,description,articles,assigned_on
 bd-2026-alif-fakir,KILLING,2026,BD,"Lutfuzzaman Fakir (""Alif Fakir"")",Suspect arrested over journalist's murder (date of killing not in stored text),1,2026-12-09
+us-2026-ice-shot-journalist,ATTACK,2026,US,(not named in stored text),Journalist shot by ICE and held in detention for almost 300 days,1,2026-12-09
 cd-2026-03-manono,KILLING,2026-03,CD,(not named in stored text),"Journalist killed in Manono, DR Congo, amid rumours",1,2026-12-09
 za-2026-03-johannesburg,KILLING,2026-03,ZA,(not named in stored text),Jewish journalist and researcher kidnapped and murdered in Johannesburg,2,2026-12-09
 ve-2026-03-walter-jaimes,KILLING,2026-03,VE,Walter Jaimes,"Killing of journalist in Mérida, Venezuela",1,2026-12-09
@@ -18,12 +19,13 @@ pl-2026-06-skrepetsky,KILLING,2026-06,PL,Semyon Skrepetsky,Cartoonist who drew P
 co-2026-06-06-cristian-herrera,KILLING,2026-06-06,CO,Cristian Herrera Nariño,Judicial reporter shot dead in Cúcuta,19,2026-12-09
 mx-2026-06-11-luis-angel-lopez,KILLING,2026-06-11,MX,Luis Ángel López Valdez,"Crime reporter shot dead in Poza Rica, Veracruz",18,2026-12-09
 ps-2026-06-20-ahmed-washah,KILLING,2026-06-20,PS,Ahmed Washah (Wishah),Al Jazeera cameraman killed in Israeli strike in Gaza,13,2026-12-09
+ye-2026-06-24-mohammed-aydah,KILLING,2026-06-24,YE,Mohammed Aydah,Saudi TV reporter killed in a car bomb blast in Yemen,1,2026-12-09
 mx-2026-07-22-alejandro-leyva,KILLING,2026-07-22,MX,Alejandro Leyva Aguilar,"Journalist shot dead in San Pablo Etla, Oaxaca (follow-up coverage)",1,2026-12-09
 br-2026-08-celio-pereira,KILLING,2026-08,BR,Célio Pereira da Silva,Radio announcer stabbed to death,1,2026-12-09
 za-2026-09-abducted,KILLING,2026-09,ZA,(not named in stored text),Abducted South African journalist found dead with gunshot wounds,1,2026-12-09
 pe-2026-09-susy-aponte,KILLING,2026-09,PE,"Susy Aponte Polo (""China Polo"")",Journalist and regional candidate shot dead during a campaign event in Áncash,9,2026-12-09
 ar-2026-09-tucuman,KILLING,2026-09,AR,(not named in stored text),Journalist dies nine days after being attacked at home,1,2026-12-09
-co-2026-10-julian-hincapie,KILLING,2026-10,CO,Julián Hincapié,"Community communicator found dead in Anorí, Antioquia",5,2026-12-09
+co-2026-10-julian-hincapie,KILLING,2026-10,CO,Julián Hincapié,"Community communicator found dead in Anorí, Antioquia",8,2026-12-09
 ps-2026-10-01-gaza-drone,KILLING,2026-10-01,PS,(not named in stored text),Gaza journalist killed in Israeli drone strike,1,2026-12-09
 gt-2026-10-02-evelio-lopez,KILLING,2026-10-02,GT,Evelio Lisandro López Sánchez,Journalist shot dead in Huehuetenango; police post burned by residents,5,2026-12-09
 mx-2026-10-09-hamurabi-huesca,KILLING,2026-10-09,MX,Hamurabi Huesca Manzano,"Journalist and taxi driver killed in armed attack in Pinotepa Nacional, Oaxaca",7,2026-12-09

@@ -58,23 +58,38 @@ abduction is in our data (8 incidents, typed ATTACK), though not her death.
 
 | Our data | People |
 |---|---|
-| In our curated incidents | **14** |
-| Article collected, but rejected or left borderline by the validator | **4** |
+| In our curated incidents | **15** |
+| Article collected, but rejected or left borderline by the validator | **3** |
 | No article about them collected at all | **20** |
 
-For the **16 people on all three lists** and inside our window, 9 are in our
-incidents, 3 more were collected but not validated, and 4 were never
+For the **16 people on all three lists** and inside our window, 10 are in
+our incidents, 2 more were collected but not validated, and 4 were never
 collected.
 
-**The 4 collected but not validated**, and why:
-- RJ Nichole Ledesma (Philippines): "Statement on the Killing of RJ Nichole
-  Ledesma" was rejected; the sentence names her but has no media term.
-- Mohammed Aydah (Yemen): a Times of India article was wrongly flagged as
-  retrospective.
-- Ricardo Zúñiga Rosas (Mexico): described as "creador de contenido"
-  (content creator), not a recognised media term, so it stayed borderline.
-- Aimable Karasira (Rwanda): an Italian article calls him "dissidente",
-  not a journalist.
+**The validator gaps found, and what was done (2026-12-09):**
+- Mohammed Aydah (Yemen): "Saudi TV reporter killed in Yemen car bomb
+  blast" was held back because a background sentence said he had been
+  warned "about a month ago". **Fixed**: a headline that reports a current
+  killing or attack now outweighs a retrospective phrase elsewhere. Now
+  captured.
+- RJ Nichole Ledesma (Philippines): GDELT returned "Statement on the
+  Killing of RJ Nichole Ledesma", but the page couldn't be fetched and the
+  headline has no media term, so it was rejected. **Partly fixed**: GDELT
+  results whose page can't be fetched are now kept borderline (for review)
+  instead of rejected. Applies to new collections; this stored article
+  stays as it was.
+- Ricardo Zúñiga Rosas (Mexico): described only as "creador de contenido"
+  (content creator). **Not fixed**: adding the term brought in many
+  influencer stories. Stays borderline.
+- Aimable Karasira (Rwanda): an Italian article calls him "dissidente".
+  **Not fixed**: correct by our criteria; CPJ counts his YouTube
+  commentary channel as journalism.
+
+Also added: "comunicador" (Spanish, Portuguese) and "radialista"
+(Portuguese) as media terms, which brought in 3 more articles on Julián
+Hincapié; masking of author bios ("Comunicador social y periodista
+egresado de…"), "rádio comunicador" (a device), and related-article links
+("Lee también:", "Le podría interesar:", "Leia também:", "Read more:").
 
 **The 20 never collected** are mostly outside our sources' reach rather than
 filtered out:

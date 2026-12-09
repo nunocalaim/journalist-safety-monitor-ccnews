@@ -14,7 +14,7 @@ major decision, including the comparison that led to combining the two.
 ## Start here: the data
 
 ![Last updated](https://img.shields.io/github/last-commit/nunocalaim/journalist-safety-monitor-ccnews/main?path=data%2Fexports&label=last%20updated)
-&nbsp; **Last manual quality check:** 8 December 2026
+&nbsp; **Last manual quality check:** 9 December 2026
 
 **The incident dataset is
 [`data/exports/incidents_full.csv`](data/exports/incidents_full.csv).**

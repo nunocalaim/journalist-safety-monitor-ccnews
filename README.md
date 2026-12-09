@@ -41,6 +41,8 @@ counting distinct incidents.
 
 Comparisons with other monitors are in [`analysis/`](analysis/), starting
 with [journalists killed in 2026 vs CPJ, RSF and UNESCO](analysis/killings_2026/README.md).
+A summary of the project's [strengths and current weaknesses](analysis/PROJECT_ASSESSMENT.md)
+is kept alongside.
 
 ## Suggest a news source or RSS feed
 

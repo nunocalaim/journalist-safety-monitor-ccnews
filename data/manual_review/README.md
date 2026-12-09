@@ -39,6 +39,22 @@ the "Last manual quality check" date in the main README.
 Decisions are by URL. The same story from another outlet is a separate URL
 and is reviewed separately.
 
+## Events: grouping articles that report the same incident
+
+The dataset counts **articles**, which shows how much coverage each
+incident gets. To count **distinct incidents** (for example to compare with
+CPJ, RSF or UNESCO), articles reporting the same incident are grouped into
+an event during the manual check:
+
+- [`events.csv`](events.csv): one row per event: `event_id` (country, date
+  and a short name, e.g. `lb-2026-04-22-amal-khalil`), type, date, country,
+  victims, a one-line description, and the number of articles.
+- [`article_events.csv`](article_events.csv): which event each article URL
+  belongs to. The incident exports carry this as an `event_id` column.
+
+Grouped so far (2026-12-09): all KILLING incidents (202 articles, 30
+killing events). Other incident types are grouped as they are needed.
+
 ## Criteria
 
 Keep an incident when a journalist, media worker or media outlet is the

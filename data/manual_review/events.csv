@@ -1,0 +1,33 @@
+event_id,event_type,event_date,country,victims,description,articles,assigned_on
+bd-2026-alif-fakir,KILLING,2026,BD,"Lutfuzzaman Fakir (""Alif Fakir"")",Suspect arrested over journalist's murder (date of killing not in stored text),1,2026-12-09
+cd-2026-03-manono,KILLING,2026-03,CD,(not named in stored text),"Journalist killed in Manono, DR Congo, amid rumours",1,2026-12-09
+za-2026-03-johannesburg,KILLING,2026-03,ZA,(not named in stored text),Jewish journalist and researcher kidnapped and murdered in Johannesburg,2,2026-12-09
+ve-2026-03-walter-jaimes,KILLING,2026-03,VE,Walter Jaimes,"Killing of journalist in Mérida, Venezuela",1,2026-12-09
+ps-2026-03-09-amal-shamaly,KILLING,2026-03-09,PS,Amal Shamaly,Journalist killed in Gaza; reported via the rising Gaza tally,1,2026-12-09
+lb-2026-03-28-strike,KILLING,2026-03-28,LB,Ali Shoaib; Fatima Ftouni; Mohamad Ftouni,"Israeli strike on a press car in southern Lebanon kills three journalists (Al-Manar, Al-Mayadeen)",27,2026-12-09
+ec-2026-04-jorge-cuesta,KILLING,2026-04,EC,Jorge Cuesta,Arrest of suspect in the killing of journalist Jorge Cuesta (date of killing not in stored text),1,2026-12-09
+ps-2026-04-08-mohammed-washah,KILLING,2026-04-08,PS,Mohammed Washah (Wishah),Al Jazeera journalist killed by Israeli drone strike on his car in Gaza City,14,2026-12-09
+ug-2026-04-19-joe-nam,KILLING,2026-04-19,UG,Joe Nam,Veteran journalist shot dead in Kampala,1,2026-12-09
+lb-2026-04-22-amal-khalil,KILLING,2026-04-22,LB,Amal Khalil,Journalist killed in Israeli strike on a house in southern Lebanon; ambulances reportedly attacked,45,2026-12-09
+ps-2026-05-gaza-daughter,KILLING,2026-05,PS,(not named in stored text),Gaza journalist killed on the day his daughter was born (Al Jazeera feature),1,2026-12-09
+co-2026-05-05-mateo-perez,KILLING,2026-05-05,CO,Mateo Pérez Rueda,"Young journalist killed by armed dissidents in Briceño, Antioquia",15,2026-12-09
+ph-2026-05-21-nestor-micator,KILLING,2026-05-21,PH,Nestor Micator,Journalist shot dead in the Philippines,1,2026-12-09
+pk-2026-06-balochistan,KILLING,2026-06,PK,(not named in stored text),"Journalist shot dead in Musakhail, Balochistan",2,2026-12-09
+lv-2026-06-nekhoroshev,KILLING,2026-06,LV,Grigory Nekhoroshev,Russian journalist critical of Putin found dead in Riga,2,2026-12-09
+pl-2026-06-skrepetsky,KILLING,2026-06,PL,Semyon Skrepetsky,Cartoonist who drew Putin and Kadyrov caricatures killed in Poland,1,2026-12-09
+co-2026-06-06-cristian-herrera,KILLING,2026-06-06,CO,Cristian Herrera Nariño,Judicial reporter shot dead in Cúcuta,19,2026-12-09
+mx-2026-06-11-luis-angel-lopez,KILLING,2026-06-11,MX,Luis Ángel López Valdez,"Crime reporter shot dead in Poza Rica, Veracruz",18,2026-12-09
+ps-2026-06-20-ahmed-washah,KILLING,2026-06-20,PS,Ahmed Washah (Wishah),Al Jazeera cameraman killed in Israeli strike in Gaza,13,2026-12-09
+mx-2026-07-22-alejandro-leyva,KILLING,2026-07-22,MX,Alejandro Leyva Aguilar,"Journalist shot dead in San Pablo Etla, Oaxaca (follow-up coverage)",1,2026-12-09
+br-2026-08-celio-pereira,KILLING,2026-08,BR,Célio Pereira da Silva,Radio announcer stabbed to death,1,2026-12-09
+za-2026-09-abducted,KILLING,2026-09,ZA,(not named in stored text),Abducted South African journalist found dead with gunshot wounds,1,2026-12-09
+pe-2026-09-susy-aponte,KILLING,2026-09,PE,"Susy Aponte Polo (""China Polo"")",Journalist and regional candidate shot dead during a campaign event in Áncash,9,2026-12-09
+ar-2026-09-tucuman,KILLING,2026-09,AR,(not named in stored text),Journalist dies nine days after being attacked at home,1,2026-12-09
+co-2026-10-julian-hincapie,KILLING,2026-10,CO,Julián Hincapié,"Community communicator found dead in Anorí, Antioquia",5,2026-12-09
+ps-2026-10-01-gaza-drone,KILLING,2026-10-01,PS,(not named in stored text),Gaza journalist killed in Israeli drone strike,1,2026-12-09
+gt-2026-10-02-evelio-lopez,KILLING,2026-10-02,GT,Evelio Lisandro López Sánchez,Journalist shot dead in Huehuetenango; police post burned by residents,5,2026-12-09
+mx-2026-10-09-hamurabi-huesca,KILLING,2026-10-09,MX,Hamurabi Huesca Manzano,"Journalist and taxi driver killed in armed attack in Pinotepa Nacional, Oaxaca",7,2026-12-09
+mx-2026-11-restaurant-attack,ATTACK,2026-11,MX,(not named in stored text),Journalist under federal protection: his restaurant attacked with gunfire,2,2026-12-09
+hn-2026-11-atentado,ATTACK,2026-11,HN,(not named in stored text),Journalist suffers an attack after receiving threats,1,2026-12-09
+ec-2026-11-08-tomas-beltran,KILLING,2026-11-08,EC,Tomás Beltrán Conforme,Journalist shot dead outside his garage,1,2026-12-09
+cr-2026-11-16-camilo-rodriguez,KILLING,2026-11-16,CR,Camilo Rodríguez Chaverri,First killing of a journalist in Costa Rica in 25 years,1,2026-12-09

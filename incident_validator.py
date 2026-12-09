@@ -346,14 +346,40 @@ class _CompiledLanguage:
     nominal_frame_pattern: Optional[str] = None
 
 
-def _term_re(term: str) -> str:
-    escaped = re.escape(term.lower())
+# Arabic spelling variation that doesn't change the word: optional vowel
+# marks and tatweel, the alef forms (أ إ آ ٱ), final alef maqsura (ى) vs ya,
+# Arabic punctuation, and Arabic-Indic digits (needed by the past-year rule).
+# Only Arabic characters are touched, so other languages are unaffected.
+_ARABIC_MARKS_RE = re.compile(r"[\u064B-\u065F\u0670\u0640]")
+_ARABIC_FOLD = str.maketrans({
+    "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي",
+    "؟": "?", "،": ",", "؛": ";",
+    **{chr(0x0660 + d): str(d) for d in range(10)},
+    **{chr(0x06F0 + d): str(d) for d in range(10)},
+})
+
+
+def _fold(text: str) -> str:
+    return _ARABIC_MARKS_RE.sub("", text).translate(_ARABIC_FOLD)
+
+
+def _term_re(term: str, terms: Optional[LanguageTerms] = None) -> str:
+    escaped = re.escape(_fold(term.lower()))
     escaped = escaped.replace(r"\ ", r"\s+")
-    return rf"\b{escaped}\b"
+    if terms is None or not (terms.attached_prefixes or terms.attached_suffixes):
+        return rf"\b{escaped}\b"
+    # Attached-affix languages (Arabic): "\b" alone would miss "الصحفي",
+    # so the term may carry one known prefix and/or suffix. Longest first,
+    # so "وال" is tried before "و".
+    prefixes = "|".join(re.escape(_fold(p)) for p in sorted(terms.attached_prefixes, key=len, reverse=True))
+    suffixes = "|".join(re.escape(_fold(s)) for s in sorted(terms.attached_suffixes, key=len, reverse=True))
+    prefix_re = f"(?:{prefixes})?" if prefixes else ""
+    suffix_re = f"(?:{suffixes})?" if suffixes else ""
+    return rf"(?<!\w){prefix_re}{escaped}{suffix_re}(?!\w)"
 
 
-def _term_in_text(term: str, text: str) -> bool:
-    return re.search(_term_re(term), text) is not None
+def _term_in_text(term: str, text: str, terms: Optional[LanguageTerms] = None) -> bool:
+    return re.search(_term_re(term, terms), text) is not None
 
 
 def _build_negated_action_re(terms: LanguageTerms) -> re.Pattern:
@@ -371,7 +397,7 @@ def _build_negated_action_re(terms: LanguageTerms) -> re.Pattern:
     # (Turkish: öldürüldü "was killed" -> öldürülmedi "was not killed") have
     # no preceding word to anchor a prefix+window match against, so they
     # list the fully-inflected negated forms directly instead.
-    alternatives += [_term_re(term) for term in terms.negated_action_terms]
+    alternatives += [_term_re(term, terms) for term in terms.negated_action_terms]
     if not alternatives:
         # `"|".join([])` is "", and re.compile("") matches every position in
         # any string -- which would make every sentence look "negated" and
@@ -619,6 +645,7 @@ def _article_language(article: dict) -> str:
 
 def _normalize(text: str) -> str:
     text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    text = _fold(text)
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
@@ -641,13 +668,13 @@ def _mask_non_victim_subjects(lowered: str, terms: LanguageTerms) -> str:
 
 def _has_media_subject(text: str, terms: LanguageTerms) -> bool:
     lowered = _mask_non_victim_subjects(text.lower(), terms)
-    return any(_term_in_text(term, lowered) for term in terms.media_subject_terms)
+    return any(_term_in_text(term, lowered, terms) for term in terms.media_subject_terms)
 
 
 def _has_any_harm_action(text: str, terms: LanguageTerms) -> bool:
     lowered = text.lower()
     return any(
-        _term_in_text(action, lowered)
+        _term_in_text(action, lowered, terms)
         for actions in terms.action_terms_by_type.values()
         for action in actions
     )
@@ -683,7 +710,7 @@ _YEAR_RE = re.compile(r"\b(19[5-9]\d|20\d\d)\b")
 # "on November 7, 2003") -- not "over 2016 statement" or "Sakharov 2025".
 # Up to three day/month tokens may sit between the date word and the year.
 _DATE_WORD_BEFORE_YEAR_RE = re.compile(
-    r"(?:^|\s)(?:in|on|of|en|el|em|no|na|nel|nell'|nei|negli|di|à|au|en|du|de|del|в|во)\s+(?:[^\s.;]+\s+){0,3}$"
+    r"(?:^|\s)(?:in|on|of|en|el|em|no|na|nel|nell'|nei|negli|di|à|au|en|du|de|del|в|во|في|عام|سنة|العام)\s+(?:[^\s.;]+\s+){0,3}$"
 )
 # Turkish marks the date with a suffix and puts it BEFORE the verb:
 # "2011 yılında öldürüldü", "2019'da tutuklandı".
@@ -691,7 +718,7 @@ _TURKISH_DATE_AFTER_YEAR_RE = re.compile(r"^(?:\s+yılında|['’](?:de|da|te|ta
 # "the fifth journalist killed since 2022", "since October 7, 2023": a range
 # start next to a CURRENT killing, not the date of the harm.
 _SINCE_BEFORE_YEAR_RE = re.compile(
-    r"(?:\bsince|\bdesde|\bdal|\bdall'|\bdepuis|\bс|\bсо|\bbetween|\bentre|\bfra|\btra)\s+(?:\S+\s+){0,3}$"
+    r"(?:\bsince|\bdesde|\bdal|\bdall'|\bdepuis|\bс|\bсо|\bbetween|\bentre|\bfra|\btra|(?<!\w)منذ|(?<!\w)بين)\s+(?:\S+\s+){0,3}$"
 )
 _SINCE_AFTER_YEAR_RE = re.compile(r"^['’]?\w*\s+(?:beri|itibaren)\b")
 # "Maria Michelmann, born in 1989" is a birth year.
@@ -758,14 +785,19 @@ def _find_positive_incident_frame(
     unmasked = lowered
     lowered = _mask_non_victim_subjects(lowered, terms)
 
-    for incident_type, actions in terms.action_terms_by_type.items():
-        for subject in terms.media_subject_terms:
+    # Find which terms occur once, then pair only those: same order and
+    # result as checking every (subject, action) pair, without thousands of
+    # regex searches per sentence.
+    present_subjects = [s for s in terms.media_subject_terms if _term_in_text(s, lowered, terms)]
+    if not present_subjects:
+        return None
+    for incident_type, all_actions in terms.action_terms_by_type.items():
+        actions = [a for a in all_actions if _term_in_text(a, lowered, terms)]
+        for subject in present_subjects:
             for action in actions:
-                if not _term_in_text(subject, lowered) or not _term_in_text(action, lowered):
-                    continue
 
-                subject_re = _term_re(subject)
-                action_re = _term_re(action)
+                subject_re = _term_re(subject, terms)
+                action_re = _term_re(action, terms)
                 subject_before_action = re.search(
                     rf"{subject_re}(?:\W+\w+){{0,10}}\W+{action_re}",
                     lowered,

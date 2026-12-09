@@ -87,8 +87,8 @@ Maintainers can run the same check locally:
   validating (falling back to GDELT's title if that fetch fails).
 
 All three feed into `incident_validator.py` — a rule-based validator
-supporting English, Spanish, Portuguese, Italian, French, Russian, and
-Turkish — and the same `data/incidents.db`.
+supporting English, Spanish, Portuguese, Italian, French, Russian, Turkish
+and (since 2026-12-09) Arabic — and the same `data/incidents.db`.
 
 ## Status
 

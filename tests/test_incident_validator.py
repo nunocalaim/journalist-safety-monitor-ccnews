@@ -389,11 +389,12 @@ def test_validate_incident_types(article, expected_status, expected_type):
         ("pt", "Dois suspeitos foram presos, informou o jornal The Guardian.", "rejected", None),
         ("pt", "Repórter é agredido ao vivo durante cobertura de acidente", "validated", "ATTACK"),
 
-        # No Arabic term list yet -- rejected rather than validated-or-not
-        # (2026-08-26: unsupported languages now reject instead of being
-        # capped at "candidate", see PLAN.md), the same gate every
-        # unsupported language hits.
-        ("arabic", "قُتل الصحفي على يد مسلحين في المدينة، وفقا لما أفاد به شهود محليون.", "rejected", None),
+        # Arabic supported since 2026-12-09 (vowel marks are folded away).
+        ("arabic", "قُتل الصحفي على يد مسلحين في المدينة، وفقا لما أفاد به شهود محليون.", "validated", "KILLING"),
+        # A language without a term list is still rejected (2026-08-26:
+        # unsupported languages reject instead of being capped at
+        # "candidate", see PLAN.md).
+        ("de", "Ein Journalist wurde in der Stadt von Bewaffneten getötet.", "rejected", None),
     ],
 )
 def test_validate_incident_multilanguage(language, text, expected_status, expected_type):
@@ -531,4 +532,31 @@ def test_past_year_before_the_harm_term_needs_the_fronted_comma_form():
 )
 def test_comparison_fixes(article, expected_status, expected_type):
     result = validate_incident(article)
+    assert (result.status, result.incident_type) == (expected_status, expected_type)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_status", "expected_type"),
+    [
+        # Attached prefixes and suffixes: "الصحفية", "والمصور", "للصحفيين".
+        ("استشهاد الصحفية أمل خليل في غارة إسرائيلية على جنوب لبنان", "validated", "KILLING"),
+        ("اعتقلت قوات الاحتلال الصحفي محمد في الخليل", "validated", "DETENTION"),
+        ("إصابة مراسل قناة الميادين ومصورها في قصف على النبطية", "validated", "ATTACK"),
+        ("اختطاف صحفية أمريكية في بغداد على يد مسلحين", "validated", "ATTACK"),
+        ("السلطات تغلق صحيفة مستقلة وتحجب موقعها", "validated", "CENSORSHIP"),
+        # Negation; "لا يزال" (still) is not a negation.
+        ("لم يقتل الصحفي في القصف بحسب مصادر طبية", "candidate", None),
+        ("لا يزال الصحفي معتقلا منذ ثلاثة أشهر", "validated", "DETENTION"),
+        # The outlet / journalist as the source, not the victim.
+        ("قال مراسل الجزيرة إن الغارة أدت إلى مقتل ثلاثة مدنيين", "rejected", None),
+        ("ذكرت صحيفة الشرق الأوسط أن قوات الأمن اعتقلت عشرة أشخاص", "rejected", None),
+        # Families of journalists; a canal is not a TV channel.
+        ("التقى الوزير عائلات الصحفيين المعتقلين في السجون", "candidate", None),
+        ("إغلاق قناة السويس أمام السفن بسبب العاصفة", "rejected", None),
+        # Past year in Arabic-Indic digits.
+        ("الصحفي الذي اغتيل في عام ٢٠١٢ في بيروت", "candidate", None),
+    ],
+)
+def test_arabic(text, expected_status, expected_type):
+    result = validate_incident({"title": text, "language": "ar", "published_date": "2026-11-01"})
     assert (result.status, result.incident_type) == (expected_status, expected_type)

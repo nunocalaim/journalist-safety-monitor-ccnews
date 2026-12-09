@@ -9,11 +9,11 @@ source expansion (see PLAN.md) that aren't English: Spanish, Portuguese,
 Russian, Italian, French. All are whitespace-delimited scripts where the
 existing \\b-based term matching works mechanically as-is.
 
-Arabic and Farsi are deliberately NOT included yet: their definite article
-attaches directly to the noun with no space (e.g. Arabic "الصحفي" = "the
-journalist" as a single token), so a plain \\bصحفي\\b term won't match
-inside it -- that needs prefixed word-form variants, which is follow-up
-work, not a copy-paste extension of this module.
+Arabic was added 2026-12-09. Its definite article and several
+prepositions attach directly to the noun ("الصحفي" = "the journalist" as one
+token), so a plain whole-word match misses it; LanguageTerms.attached_prefixes
+/ attached_suffixes handle that, and incident_validator.py folds Arabic
+spelling variants first. Farsi has the same issue and isn't supported yet.
 
 Translations here are rule-based vocabulary lists, not run through a
 translation API or reviewed by a native speaker of each language -- treat
@@ -74,6 +74,14 @@ class LanguageTerms:
     # only blank out the matched span, so a subject term inside it can't
     # count as the victim; the rest of the sentence is still checked.
     non_victim_subject_patterns: List[str] = field(default_factory=list)
+    # Prefixes and suffixes written attached to a word, for languages where
+    # a plain whole-word match misses most occurrences. Arabic: "الصحفي"
+    # (the journalist), "والصحفي" (and the journalist), "للصحفيين" (to the
+    # journalists), "مراسلها" (its correspondent). Each term then matches
+    # with any one of these prefixes and/or suffixes. Empty for languages
+    # written with separate words.
+    attached_prefixes: List[str] = field(default_factory=list)
+    attached_suffixes: List[str] = field(default_factory=list)
 
 
 SPANISH = LanguageTerms(
@@ -866,6 +874,149 @@ TURKISH = LanguageTerms(
 )
 
 
+
+# Arabic, added 2026-12-09. Arabic was collected (about 70,000 stored
+# articles from Lebanese, Syrian, Egyptian, Gulf and Iraqi sites, plus GDELT
+# hits) but always rejected as unsupported, and the CPJ/RSF/UNESCO
+# comparison showed the Lebanese and Palestinian killings missed were
+# reported mainly in Arabic. incident_validator.py folds Arabic text first
+# (vowel marks and tatweel removed, أ/إ/آ -> ا, ى -> ي, Arabic-Indic digits ->
+# 0-9), so terms below are matched in that folded form; the regex patterns
+# are written folded already. attached_prefixes/suffixes let "صحفي" match
+# "الصحفي", "والصحفي", "للصحفيين", "مراسلها".
+#
+# Like the other non-English lists: rule-based vocabulary for the usual news
+# register (Modern Standard Arabic), not reviewed by a native speaker; worth
+# revisiting once real results show the false-positive/negative rate.
+ARABIC = LanguageTerms(
+    media_subject_terms=[
+        "صحفي", "صحفية", "صحفيون", "صحفيين", "صحفيات",
+        "صحافي", "صحافية", "صحافيون", "صحافيين", "صحافيات",
+        "مراسل", "مراسلة", "مراسلون", "مراسلين", "مراسلات",
+        "مصور صحفي", "مصورة صحفية", "مصورون صحفيون", "مصورين صحفيين",
+        "مصور صحافي", "مصورين صحافيين", "مصور تلفزيوني",
+        # Plural only: singular "إعلامي/إعلامية" is also the adjective "media"
+        # ("تقارير إعلامية", media reports; "المركز الإعلامي") and the usual
+        # title of TV hosts giving opinions ("الإعلامي أحمد موسى"), which
+        # made most Arabic false positives in the first test run.
+        "إعلاميون", "إعلاميين", "إعلاميات",
+        "ناشط إعلامي", "ناشطة إعلامية", "ناشطين إعلاميين",
+        # Not bare "محرر": also "liberated" (الأسرى المحررين) and "drafted"
+        # (محرر رسمي, an official document).
+        "رئيس تحرير", "رئيسة تحرير",
+        "مذيع", "مذيعة", "كاتب صحفي", "كاتبة صحفية", "مدون",
+        "طاقم صحفي", "فريق صحفي", "طواقم صحفية", "الطواقم الإعلامية",
+        # Outlets. Not bare "قناة" (also "canal": قناة السويس) or bare
+        # "موقع" (also "site/location").
+        "صحيفة", "جريدة", "وكالة أنباء", "قناة تلفزيونية", "قناة فضائية",
+        "مؤسسات إعلامية", "منافذ إعلامية", "قنوات إعلامية",
+        "محطة إذاعية", "إذاعة", "مؤسسة إعلامية", "وسيلة إعلامية", "موقع إخباري",
+    ],
+    action_terms_by_type={
+        "KILLING": [
+            "قتل", "قتلت", "قتلوا", "مقتل", "قتيل",
+            "اغتيال", "اغتيل", "اغتيلت", "اغتالت", "اغتالوا",
+            # "martyred": the standard verb for journalists killed in Gaza and
+            # Lebanon in Arab media.
+            "استشهد", "استشهدت", "استشهدوا", "استشهاد",
+            "لقي حتفه", "لقيت حتفها", "لقوا حتفهم",
+            "إعدام", "أعدم", "أعدمت",
+            # Present tense, common in headlines ("إسرائيل تقتل صحفيا").
+            "يقتل", "تقتل", "يغتال", "تغتال",
+        ],
+        "DETENTION": [
+            "اعتقال", "اعتقل", "اعتقلت", "اعتقلوا", "معتقل", "معتقلة",
+            "احتجاز", "احتجز", "احتجزت", "محتجز", "محتجزة",
+            "توقيف", "أوقف", "أوقفت", "موقوف",
+            "القبض على", "قبض على", "ألقي القبض", "ألقت القبض",
+            # Not bare "السجن" ("prison"): "بالسجن" is "sentenced to prison".
+            "حبس", "بالسجن",
+            "يعتقل", "تعتقل", "يحتجز", "تحتجز",
+        ],
+        "ATTACK": [
+            "اعتداء", "اعتدى", "اعتدت", "الاعتداء على",
+            "استهداف", "استهدف", "استهدفت",
+            "إصابة", "أصيب", "أصيبت", "أصيبوا", "جرح", "جريح", "جرحى",
+            # Not bare "ضرب" (also a military strike) or "طعن" (also a legal
+            # appeal).
+            "بالضرب", "طعن بسكين", "بالسكين", "إطلاق النار على", "تعذيب", "عذب",
+            "اختطاف", "اختطف", "اختطفت", "خطف",
+            "هجوم على",
+            # Not present-tense "يستهدف/تستهدف", which usually means "aims to".
+            "يعتدي", "تعتدي", "يختطف", "تختطف",
+        ],
+        "THREAT": [
+            "تهديد", "هدد", "هددت", "تهديدات", "تهديدات بالقتل",
+            "تحريض ضد", "ترهيب", "مضايقة", "مضايقات",
+            "يهدد", "تهدد",
+        ],
+        "CENSORSHIP": [
+            # Not "رقابة" (also financial oversight) or "إيقاف" (also a sports
+            # suspension).
+            "حجب", "إغلاق", "أغلق", "أغلقت", "مصادرة", "صادرت",
+            "تعليق عمل", "تعليق بث", "علقت بث", "تعلق بث", "وقف بث", "منع من التغطية",
+            "سحب ترخيص", "سحب اعتماد",
+            "يغلق", "تغلق", "يحجب", "تحجب", "يصادر", "تصادر",
+        ],
+        "DISAPPEARANCE": [
+            "اختفاء", "اختفى", "اختفت", "مختف", "مفقود", "مفقودة",
+            "إخفاء قسري", "مخفي قسريا", "فقدان الاتصال",
+        ],
+    },
+    source_attribution_patterns=[
+        r"(?<!\w)(?:مؤتمر|بيان|تصريح|تصريحات)\s+(?:صحفي|صحافي)",
+        r"(?<!\w)(?:و|ف)?(?:قال|قالت|صرح|صرحت|اكد|اكدت)\s+(?:لل|ل)(?:صحفيين|صحافيين|اعلاميين|مراسل\w*)",
+    ],
+    retrospective_patterns=[
+        r"(?<!\w)(?:ال)?ذكري(?!\w)",
+        r"(?<!\w)قبل\s+\d+\s+(?:سنوات|سنة|عاما|اعوام)",
+        r"(?<!\w)(?:محاكمة|المحاكمة|الحكم)\s+(?:\S+\s+){0,5}(?:قتل|مقتل|اغتيال)",
+    ],
+    # Negation before the verb ("لم يقتل"). Not "لا يزال/لا تزال" or "ما زال"
+    # ("still"), which come before a continuing detention.
+    negation_prefixes=[
+        r"(?<!\w)لم", r"(?<!\w)لن", r"(?<!\w)ليس", r"(?<!\w)ليست",
+        r"(?<!\w)لا(?!\s+(?:يزال|تزال|يزالون|تزالان|زال))",
+        r"(?<!\w)ما(?!\s+(?:زال|زالت|يزال|تزال))",
+    ],
+    exclusion_patterns=[
+        # Families of journalists, not the journalists themselves.
+        r"(?<!\w)(?:عائلة|عائلات|اسر|اسرة|ذوي)\s+(?:ال)?(?:صحفي|صحفيين|صحافيين|اعلاميين)",
+        # "the assassination of the press / of the word" is a metaphor.
+        r"(?<!\w)اغتيال\s+(?:ال)?(?:صحافة|كلمة|حقيقة)",
+    ],
+    non_victim_subject_patterns=[
+        # The outlet or journalist as the source: "قال مراسل الجزيرة",
+        # "ذكرت صحيفة ...", "نقلت وكالة ...".
+        # Up to three words between the verb and the outlet, for a name:
+        # "قال غيث مناف مراسل قناة القاهرة الاخبارية".
+        r"(?<!\w)(?:و|ف)?(?:قال|قالت|افاد|افادت|ذكر|ذكرت|نقل|نقلت|اكد|اكدت|اوضح|اوضحت|اضاف|اضافت|كشف|كشفت|اشار|اشارت|نشر|نشرت|بث|بثت|حذر|حذرت|اعلن|اعلنت|زعم|زعمت|اورد|اوردت)\s+(?:\S+\s+){0,3}?(?:ل|لل)?(?:ال)?(?:مراسل|مراسلة|صحيفة|جريدة|وكالة|قناة|موقع|صحفي|صحفية|مصادر|هيئة\s+الاذاعة)\w*",
+        r"(?<!\w)(?:و|ف)?(?:حسب|بحسب|وفق|وفقا|نقلا\s+عن|طبقا)\s*(?:ل|لل)?(?:ال)?(?:مراسل|صحيفة|جريدة|وكالة|قناة|موقع|مصادر|صحفي)\w*",
+        # A headline label naming the source: "صحيفة فرنسية: ...",
+        # "مراسل القاهرة الاخبارية: ...", "اذاعة جيش الاحتلال: ...".
+        r"(?:^|\s)(?:ال)?(?:صحيفة|جريدة|وكالة|اذاعة|قناة|موقع|مراسل|مراسلة)(?:\s+[^:\s]+){0,4}\s*:",
+        r"(?<!\w)(?:ال)?اذاعة\s+(?:جيش\s+الاحتلال|الجيش)",
+        # "in a conversation with journalists", "a report by the agency",
+        # a newspaper as the speaker ("صحيفة كيهان تنتقد ..."), mastheads
+        # ("جريدة الرياض |").
+        r"(?<!\w)(?:في\s+)?(?:حديث|حوار|مقابلة|لقاء)\s+(?:مع\s+)?(?:ال)?(?:صحفيين|صحافيين|اعلاميين|صحفي|صحافي)",
+        r"(?<!\w)تقرير\s+(?:ل|لل)?(?:ال)?(?:وكالة|صحيفة|قناة|موقع)\w*(?:\s+\S+){0,2}",
+        r"(?<!\w)(?:ب|ل|ال)?صحيفة\s+(?:\S+\s+){0,3}?(?:تنتقد|تطالب|تقول|تكشف|تري|تؤكد|تحذر|تتهم)",
+        r"(?<!\w)(?:جريدة|صحيفة)\s+\S+\s*\|",
+        # Organisation names: Reporters Without Borders, journalists' unions
+        # and press-freedom centres.
+        r"(?<!\w)مراسل(?:ون|ين)\s+بلا\s+حدود",
+        r"(?<!\w)(?:نقابة|نقيب|الاتحاد\s+الدولي|اتحاد|مركز\s+حماية\s+وحرية|لجنة\s+حماية)\s+(?:ال|لل|ل)?(?:صحفيين|صحافيين|صحافة)",
+        # Bylines: "مراسلنا" (our correspondent), "مراسل الجزيرة نت في".
+        r"(?<!\w)(?:و)?مراسلنا(?!\w)",
+        # Related-article links ("اقرا ايضا: ...").
+        r"(?<!\w)(?:اقرا|إقرأ)\s+(?:ايضا|المزيد)\s*:?[^.]{0,120}",
+    ],
+    attached_prefixes=["و", "ف", "ب", "ل", "ك", "ال", "وال", "فال", "بال", "كال", "لل", "ولل", "فلل", "وب", "ول"],
+    # "ا": the accusative ending once vowel marks are folded ("معتقلاً" -> "معتقلا").
+    attached_suffixes=["ه", "ها", "هم", "هما", "هن", "نا", "كم", "ا"],
+)
+
 LANGUAGE_TERMS: Dict[str, LanguageTerms] = {
     "es": SPANISH,
     "pt": PORTUGUESE,
@@ -873,6 +1024,7 @@ LANGUAGE_TERMS: Dict[str, LanguageTerms] = {
     "fr": FRENCH,
     "ru": RUSSIAN,
     "tr": TURKISH,
+    "ar": ARABIC,
 }
 
 # Full language names, in case metadata ever carries them instead of an
@@ -884,4 +1036,6 @@ LANGUAGE_ALIASES: Dict[str, str] = {
     "french": "fr",
     "russian": "ru",
     "turkish": "tr",
+    "arabic": "ar",
+    "ara": "ar",
 }

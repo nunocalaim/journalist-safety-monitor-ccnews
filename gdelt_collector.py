@@ -196,7 +196,8 @@ class GDELTCollector:
             return None
 
         text = self._fetch_full_text(url)
-        if not text:
+        title_only = not text
+        if title_only:
             # GDELT's DOC API returns metadata only -- no body text, no
             # snippet field -- so the only fallback available is the title
             # itself. See module docstring for why this repo fetches the
@@ -212,6 +213,9 @@ class GDELTCollector:
             'language': detect_language(text),
             'published_date': raw.get('seendate', ''),
             'source': 'gdelt',
+            # Lets the validator keep a headline-only result borderline
+            # instead of rejecting it (see incident_validator.py).
+            'text_is_title_only': title_only,
         }
 
     def _fetch_full_text(self, url: str) -> Optional[str]:

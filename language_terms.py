@@ -89,6 +89,13 @@ SPANISH = LanguageTerms(
         "editor", "editora", "editores", "editoras",
         "columnista", "columnistas",
         "locutor", "locutora", "locutores", "locutoras",
+        # Added 2026-12-09 from the CPJ/RSF/UNESCO comparison: Latin
+        # American outlets routinely call local journalists "comunicador"
+        # (Julián Hincapié, "comunicador comunitario"). "creador de
+        # contenido" was tried too (Ricardo Zúñiga Rosas, on all three
+        # lists, is described only that way) but mostly brought in
+        # influencer stories, so it was left out.
+        "comunicador", "comunicadora", "comunicadores", "comunicadoras",
         "trabajador de prensa", "trabajadora de prensa",
         "trabajadores de prensa", "trabajadoras de prensa",
         "trabajador de medios", "trabajadores de medios",
@@ -254,6 +261,14 @@ SPANISH = LanguageTerms(
         r"\([^)]*\beditor(?:a|es|as)\b[^)]*\)",
         # Author credits / bios.
         r"\b(?:supervisad[oa]|revisad[oa]|elaborad[oa]|redactad[oa])\s+por\s+(?:nuestros\s+|los\s+)?periodistas\b",
+        # Author bio: "Comunicador social y periodista egresado de la
+        # Universidad del Cauca" (Colombian outlets, 2026-12-09).
+        r"\bcomunicador(?:a)?\s+social(?:\s+y\s+periodista)?,?\s+(?:egresad[oa]|graduad[oa]|de\s+la\s+universidad|con\s+(?:enfoque|experiencia|maestr[ií]a)|especialista|mag[ií]ster|narrador)\b",
+        # Related-article links repeat other stories' headlines inside an
+        # article ("Le recomendamos: Hallan el cuerpo de Julián Hincapié,
+        # comunicador..." on an unrelated story). Up to 120 characters after
+        # the marker are ignored.
+        r"\b(?:le\s+recomendamos|lea\s+tambi[eé]n|lee\s+tambi[eé]n|(?:tambi[eé]n\s+)?(?:le|te)\s+(?:puede|podr[ií]a)\s+interesar|vea\s+tambi[eé]n|puede\s+leer|lea)\s*:?[^.)]{0,120}",
         r"\bperiodistas?\s+(?:audiovisual(?:es)?\s+)?egresad[oa]s?\b",
         # The journalist is the source / author, not the victim: "el
         # periodista Carlos Jiménez informó sobre el asesinato de un
@@ -289,6 +304,9 @@ PORTUGUESE = LanguageTerms(
         "editor", "editora", "editores", "editoras",
         "colunista", "colunistas",
         "locutor", "locutora", "locutores", "locutoras",
+        # Added 2026-12-09, same reasoning as the Spanish entries.
+        "comunicador", "comunicadora", "comunicadores", "comunicadoras",
+        "radialista", "radialistas",
         "trabalhador de imprensa", "trabalhadora de imprensa",
         "trabalhadores de imprensa", "trabalhadoras de imprensa",
         "equipe de reportagem",
@@ -377,6 +395,11 @@ PORTUGUESE = LanguageTerms(
     # victim. Blanked before subject matching (see
     # LanguageTerms.non_victim_subject_patterns).
     non_victim_subject_patterns=[
+        # "rádio comunicador" is a two-way radio, not a person (police
+        # seizure reports, 2026-12-09).
+        r"\br[aá]dios?\s+comunicador(?:es)?\b",
+        # Related-article links ("Leia também: ...").
+        r"\b(?:leia\s+tamb[eé]m|veja\s+tamb[eé]m|leia\s+mais|saiba\s+mais)\s*:?[^.]{0,120}",
         r"\b(?:informou|informa|disse|noticiou|noticia|publicou|revelou|apurou)\s+(?:o|a|os|as)\s+(?:\S+\s+){0,1}?(?:jornal|colunista|emissora|redação|jornalista|repórter)\b",
         r"\bsegundo\s+(?:o|a)\s+(?:\S+\s+){0,2}?(?:jornal|colunista|emissora|redação)\b",
         r"\b(?:disse|afirmou|declarou|contou)\s+(?:ao|à)\s+(?:\S+\s+){0,1}?(?:jornal|colunista|emissora)\b",

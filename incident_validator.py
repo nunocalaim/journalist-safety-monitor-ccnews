@@ -198,7 +198,9 @@ SOURCE_ATTRIBUTION_PATTERNS = [
 
 
 RETROSPECTIVE_PATTERNS = [
-    r"\b(?:\d+|a|an|one)\s+(?:years?|months?)\s+(?:ago|later|on|after)\b",
+    # Number words too ("Five years after journalist was killed", found
+    # 2026-12-09): only digits and "a/an/one" were recognised before.
+    r"\b(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|several|many)\s+(?:years?|months?)\s+(?:ago|later|on|after)\b",
     # Headline-style elliptical phrasing that drops the leading article,
     # e.g. "Year after Israeli strikes killed journalists..." -- common
     # enough in real headlines to be worth its own pattern rather than
@@ -316,6 +318,9 @@ ENGLISH_NON_VICTIM_SUBJECT_PATTERNS = [
     # Venue / outlet names containing a media term.
     r"\b(?:white house\s+)?correspondents?['’]?\s*(?:'s\s+)?(?:association|club|dinner)\b",
     r"\bthe hollywood reporter\b",
+    # Related-article links repeat other stories' headlines inside an
+    # article (2026-12-09); up to 120 characters after the marker are ignored.
+    r"\b(?:also\s+read|read\s+more|read\s+also|related|recommended|see\s+also|you\s+may\s+also\s+like)\s*:[^.]{0,120}",
     # Found 2026-12-08: "followed reports by The Sun, a British tabloid
     # newspaper, that..." (three Thomas Markle stories typed DETENTION).
     r"\breports?\s+(?:by|from|in)\s+(?:the\s+)?(?:[\w'.-]+,?\s+){0,4}?(?:a\s+|an\s+|the\s+)?(?:[\w'-]+\s+){0,2}?(?:newspaper|broadcaster|news outlet)\b",
@@ -409,7 +414,39 @@ LANGUAGES: Dict[str, _CompiledLanguage] = {
 _ENGLISH_ALIASES = {"", "en", "eng", "english"}
 
 
+# Rejection reasons that, for a headline-only GDELT result, mean "we couldn't
+# read enough", not "this isn't an incident".
+_TITLE_ONLY_SOFT_REJECTIONS = {
+    "no media subject or harm action found",
+    "harm action found but no media subject in returned text",
+}
+
+
 def validate_incident(article: dict) -> IncidentValidation:
+    """See _validate_incident. Adds one rule on top: a GDELT result whose
+    article page couldn't be fetched (only its headline is available) is
+    kept borderline instead of rejected, because GDELT's own query already
+    matched "journalist ... killed/arrested/..." on the full article. Found
+    2026-12-09: "Statement on the Killing of RJ Nichole Ledesma" (on all
+    three of CPJ, RSF and UNESCO's lists) was rejected that way."""
+    result = _validate_incident(article)
+    if (
+        article.get("text_is_title_only")
+        and result.status == "rejected"
+        and result.reason in _TITLE_ONLY_SOFT_REJECTIONS
+    ):
+        return IncidentValidation(
+            status="candidate",
+            incident_type=None,
+            severity=None,
+            reason="only the headline was available (article page could not be fetched); "
+                   "GDELT matched its journalist-safety query on the full article",
+            evidence_text=result.evidence_text,
+        )
+    return result
+
+
+def _validate_incident(article: dict) -> IncidentValidation:
     """
     Validate the full extracted article text (title + body).
 
@@ -440,11 +477,12 @@ def validate_incident(article: dict) -> IncidentValidation:
     compiled = LANGUAGES.get(language_code, LANGUAGES["en"])
 
     sentences = _split_sentences(text)
+    reference_year = _reference_year(article)
 
     retrospective_sentence = _matching_sentence(
         sentences, lambda s: _is_retrospective_context(s, compiled.terms)
     )
-    if retrospective_sentence:
+    if retrospective_sentence and not _headline_reports_current_incident(article, compiled, reference_year):
         return IncidentValidation(
             status="candidate",
             incident_type=None,
@@ -453,7 +491,6 @@ def validate_incident(article: dict) -> IncidentValidation:
             evidence_text=retrospective_sentence,
         )
 
-    reference_year = _reference_year(article)
     past_dated: list[str] = []
     for sentence in sentences:
         positive = _find_positive_incident_frame(sentence, compiled, reference_year, past_dated)
@@ -537,6 +574,32 @@ def validate_incident(article: dict) -> IncidentValidation:
         severity=None,
         reason="no media subject or harm action found",
     )
+
+
+def _headline_reports_current_incident(article: dict, compiled: _CompiledLanguage, reference_year: int) -> bool:
+    """A headline that itself reports harm to a journalist, and is neither
+    retrospective nor dated to a past year, outweighs a retrospective
+    phrase elsewhere in the text. Found 2026-12-09: "Saudi TV reporter
+    killed in Yemen car bomb blast" (Mohammed Aydah, on the CPJ, RSF and
+    UNESCO lists) was held back because a background sentence said
+    authorities "had warned Aydah about a month ago". Anniversary and trial
+    pieces almost always say so in the headline, which keeps them blocked.
+    The headline is checked on its own, because without end punctuation it
+    otherwise merges with the first sentence of the snippet."""
+    title = _normalize(str(article.get("title", "") or ""))
+    if not title:
+        return False
+    headline = _split_sentences(title)
+    if any(_is_retrospective_context(s, compiled.terms) for s in headline):
+        return False
+    # Only one-off events: a DETENTION headline such as "Imprisoned
+    # journalist freed after years behind bars" describes a state that has
+    # ended (tests/fixtures/articles.json), not a new incident.
+    for sentence in headline:
+        frame = _find_positive_incident_frame(sentence, compiled, reference_year, [])
+        if frame and frame[0] in ("KILLING", "ATTACK"):
+            return True
+    return False
 
 
 def _article_text(article: dict) -> str:

@@ -479,3 +479,56 @@ def test_past_year_before_the_harm_term_needs_the_fronted_comma_form():
     assert validate_incident({"title": text, "language": "pt", "published_date": "2026-10-22"}).status == "validated"
     fronted = "In 2012, American journalist Austin Tice was abducted near Damascus."
     assert validate_incident({"title": fronted, "language": "en", "published_date": "2026-12-01"}).status == "candidate"
+
+
+# 2026-12-09 fixes from the CPJ/RSF/UNESCO comparison.
+@pytest.mark.parametrize(
+    ("article", "expected_status", "expected_type"),
+    [
+        # Headline reports a current killing; a background "a month ago" no
+        # longer marks the whole article as historical.
+        ({"title": "Saudi TV reporter killed in Yemen car bomb blast; government vows to track down perpetrators",
+          "description": "According to Al Arabiya, local security authorities had warned Aydah about a month ago that his life was under threat.",
+          "language": "en", "published_date": "2026-06-25"}, "validated", "KILLING"),
+        # ...but an anniversary headline still blocks it.
+        ({"title": "Five years after journalist was killed, family still seeks justice",
+          "description": "The reporter was shot dead outside his home.", "language": "en", "published_date": "2026-06-25"},
+         "candidate", None),
+        # ...and the override doesn't apply to detention "states".
+        ({"title": "Imprisoned journalist freed after years behind bars",
+          "description": "She was released from prison, five years after her arrest.", "language": "en"},
+         "candidate", None),
+        # New Spanish media terms.
+        # "creador de contenido" deliberately not a media term (influencer
+        # stories); this real case stays borderline.
+        ({"title": "SIP exige a México esclarecer asesinato de Ricardo Zúñiga Rosas; el creador de contenido denunció amenazas en su contra",
+          "language": "es", "published_date": "2026-09-01"}, "rejected", None),
+        # Bylines, devices and related-article links don't count.
+        ({"title": "Un soldado profesional fue asesinado en La Vega, sur del Cauca",
+          "description": "Richar Vidal Comunicador social y periodista egresado de la Universidad del Cauca.",
+          "language": "es", "published_date": "2026-09-01"}, "rejected", None),
+        ({"title": "Decisión de ampliar el plazo de la ZUT en Putumayo seguiría sin respetar fallo de juez",
+          "description": "Le recomendamos: Hallan el cuerpo de Julián Hincapié, comunicador comunitario desaparecido en Antioquia",
+          "language": "es", "published_date": "2026-10-04"}, "rejected", None),
+        ({"title": "Alcalde de Yondó denunció amenazas de muerte tras homicidio de líder del municipio",
+          "description": "Laura Sampedro Comunicadora social y periodista con enfoque en territorio, género y derechos humanos.",
+          "language": "es", "published_date": "2026-09-01"}, "rejected", None),
+        ({"title": "Petro responde al registrador reiterando acusaciones que lo llevaron a una tutela",
+          "description": "(Le podría interesar: Hallan el cuerpo de Julián Hincapié, comunicador comunitario desaparecido en Antioquia) El segundo señalamiento se refiere a una tutela.",
+          "language": "es", "published_date": "2026-10-04"}, "rejected", None),
+        ({"title": "Em ações distintas, PM recupera celulares roubados",
+          "description": "Um homem foi preso com drogas, rádios comunicadores e dinheiro durante uma ocorrência.",
+          "language": "pt", "published_date": "2026-10-04"}, "rejected", None),
+        ({"title": "Defensoría del Pueblo pidió esclarecer el asesinato del comunicador Julián Hincapié en Antioquia",
+          "language": "es", "published_date": "2026-10-04"}, "validated", "KILLING"),
+        ({"title": "Radialista é assassinado a tiros no interior da Bahia", "language": "pt", "published_date": "2026-10-04"},
+         "validated", "KILLING"),
+        # Headline-only GDELT result: borderline, not rejected.
+        ({"title": "Statement on the Killing of RJ Nichole Ledesma", "language": "en", "text_is_title_only": True},
+         "candidate", None),
+        ({"title": "Statement on the Killing of RJ Nichole Ledesma", "language": "en"}, "rejected", None),
+    ],
+)
+def test_comparison_fixes(article, expected_status, expected_type):
+    result = validate_incident(article)
+    assert (result.status, result.incident_type) == (expected_status, expected_type)

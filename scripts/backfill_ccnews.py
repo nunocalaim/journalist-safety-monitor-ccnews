@@ -188,7 +188,12 @@ def main() -> int:
     parser.add_argument("--batch-size", type=int, default=200, help="Rows per database batch insert.")
     args = parser.parse_args()
 
-    end_date = datetime.strptime(args.end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) if args.end_date else datetime.now(timezone.utc)
+    # An explicit --end-date is inclusive: cover the whole day, not just its
+    # first instant (otherwise files written on that day are skipped).
+    end_date = (
+        datetime.strptime(args.end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1) - timedelta(microseconds=1)
+        if args.end_date else datetime.now(timezone.utc)
+    )
     start_date = (
         datetime.strptime(args.start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         if args.start_date

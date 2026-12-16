@@ -19,6 +19,7 @@ from urllib.parse import urlparse
 
 import requests
 import trafilatura
+import urllib3
 from warcio.archiveiterator import ArchiveIterator
 
 from language_detect import detect_language
@@ -135,32 +136,38 @@ class CCNewsCollector:
 
         articles = []
         records_seen = 0
-        for record in ArchiveIterator(resp.raw):
-            if record.rec_type != 'response':
-                continue
-            records_seen += 1
+        try:
+            for record in ArchiveIterator(resp.raw):
+                if record.rec_type != 'response':
+                    continue
+                records_seen += 1
 
-            target = record.rec_headers.get_header('WARC-Target-URI')
-            if not target:
-                continue
-            host = urlparse(target).netloc
-            domain_source = self.domains_by_host.get(host)
-            if not domain_source:
-                continue
+                target = record.rec_headers.get_header('WARC-Target-URI')
+                if not target:
+                    continue
+                host = urlparse(target).netloc
+                domain_source = self.domains_by_host.get(host)
+                if not domain_source:
+                    continue
 
-            content_type = record.http_headers.get_header('Content-Type', '') if record.http_headers else ''
-            if content_type and 'html' not in content_type:
-                continue
+                content_type = record.http_headers.get_header('Content-Type', '') if record.http_headers else ''
+                if content_type and 'html' not in content_type:
+                    continue
 
-            html_bytes = record.content_stream().read()
-            try:
-                html = html_bytes.decode('utf-8', errors='replace')
-            except Exception:
-                continue
+                html_bytes = record.content_stream().read()
+                try:
+                    html = html_bytes.decode('utf-8', errors='replace')
+                except Exception:
+                    continue
 
-            article = self._extract_article(html, target, domain_source.country)
-            if article:
-                articles.append(article)
+                article = self._extract_article(html, target, domain_source.country)
+                if article:
+                    articles.append(article)
+        except urllib3.exceptions.HTTPError as e:
+            # A timeout or dropped connection while reading the body comes from
+            # urllib3, not requests, so callers that skip/retry a file on
+            # requests.RequestException would otherwise crash on it.
+            raise requests.ConnectionError(f"Stream interrupted: {e}") from e
 
         logger.info("Scanned %d response records, matched %d from allowlisted domains", records_seen, len(articles))
         return articles

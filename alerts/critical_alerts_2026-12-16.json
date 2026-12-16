@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-12-16T09:13:41.650447",
+  "alert_count": 2,
+  "incidents": [
+    {
+      "id": 2357,
+      "url": "https://lespresso.it/c/attualita/2026/12/14/corrado-augias-conversazione-matteo-zuppi-fine-vita-la7/66379",
+      "title": "Corrado Augias, l'ultimo lascito per il lungo addio",
+      "published_date": "Mon, 14 Dec 2026 10:00:00 GMT",
+      "domain": "lespresso.it",
+      "country": "IT",
+      "severity": "CRITICAL",
+      "incident_type": "DISAPPEARANCE",
+      "description": "Corrado Augias, l'ultimo lascito per il lungo addio Il dialogo televisivo con il cardinale Zuppi \u00e8 stato l'ultimo atto civile del giornalista scomparso: l'affermazione del diritto imprescindibile di poter decidere della nostra esistenza Accade, in una televisione che troppo spesso usa la morte come forma irriverente di spettacolo, che si riesca a volare alto per dare valore alla vita nel momento esatto in cui se ne coglie la perdita di senso.",
+      "language": "it",
+      "source_country": "IT",
+      "collected_at": "2026-12-14 15:59:34",
+      "matched_query": "rss:lespresso.it",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Corrado Augias, l'ultimo lascito per il lungo addio Il dialogo televisivo con il cardinale Zuppi \u00e8 stato l'ultimo atto civile del giornalista scomparso: l'affermazione del diritto imprescindibile di poter decidere della nostra esistenza Accade, in una televisione che troppo spesso usa la morte come forma irriverente di spettacolo, che si riesca a volare alto per dare valore alla vita nel momento esatto in cui se ne coglie la perdita di senso.",
+      "incident_fingerprint": "corrado augias l ultimo lascito per il lungo addio il dialogo televisivo"
+    },
+    {
+      "id": 2322,
+      "url": "https://www.france24.com/en/tv-shows/perspective/20261209-press-freedom-is-your-right-to-know-reporters-without-borders-head-thibaut-bruttin",
+      "title": "'Press freedom is your right to know,' says Reporters Without Borders chief Thibaut Bruttin",
+      "published_date": "Wed, 09 Dec 2026 14:56:53 GMT",
+      "domain": "www.france24.com",
+      "country": "FR",
+      "severity": "CRITICAL",
+      "incident_type": "KILLING",
+      "description": "'Press freedom is your right to know,' says Reporters Without Borders chief Thibaut Bruttin On the day that Reporters Without Borders revealed that its figures show 35 journalists were killed worldwide in the past year because of their work, the organisation's head told FRANCE 24 that everyone should stand with journalists.",
+      "language": "en",
+      "source_country": "FR",
+      "collected_at": "2026-12-10 04:40:14",
+      "matched_query": "rss:www.france24.com",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "'Press freedom is your right to know,' says Reporters Without Borders chief Thibaut Bruttin On the day that Reporters Without Borders revealed that its figures show 35 journalists were killed worldwide in the past year because of their work, the organisation's head told FRANCE 24 that everyone should stand with journalists.",
+      "incident_fingerprint": "press freedom is your right know reporters without borders chief thibaut bruttin"
+    }
+  ]
+}

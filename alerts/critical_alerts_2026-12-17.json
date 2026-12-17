@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-17T07:39:15.569570",
+  "alert_count": 1,
+  "incidents": [
+    {
+      "id": 2357,
+      "url": "https://lespresso.it/c/attualita/2026/12/14/corrado-augias-conversazione-matteo-zuppi-fine-vita-la7/66379",
+      "title": "Corrado Augias, l'ultimo lascito per il lungo addio",
+      "published_date": "Mon, 14 Dec 2026 10:00:00 GMT",
+      "domain": "lespresso.it",
+      "country": "IT",
+      "severity": "CRITICAL",
+      "incident_type": "DISAPPEARANCE",
+      "description": "Corrado Augias, l'ultimo lascito per il lungo addio Il dialogo televisivo con il cardinale Zuppi \u00e8 stato l'ultimo atto civile del giornalista scomparso: l'affermazione del diritto imprescindibile di poter decidere della nostra esistenza Accade, in una televisione che troppo spesso usa la morte come forma irriverente di spettacolo, che si riesca a volare alto per dare valore alla vita nel momento esatto in cui se ne coglie la perdita di senso.",
+      "language": "it",
+      "source_country": "IT",
+      "collected_at": "2026-12-14 15:59:34",
+      "matched_query": "rss:lespresso.it",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Corrado Augias, l'ultimo lascito per il lungo addio Il dialogo televisivo con il cardinale Zuppi \u00e8 stato l'ultimo atto civile del giornalista scomparso: l'affermazione del diritto imprescindibile di poter decidere della nostra esistenza Accade, in una televisione che troppo spesso usa la morte come forma irriverente di spettacolo, che si riesca a volare alto per dare valore alla vita nel momento esatto in cui se ne coglie la perdita di senso.",
+      "incident_fingerprint": "corrado augias l ultimo lascito per il lungo addio il dialogo televisivo"
+    }
+  ]
+}

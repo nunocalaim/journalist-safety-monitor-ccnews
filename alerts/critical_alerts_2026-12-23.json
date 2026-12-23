@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-23T00:25:35.107958",
+  "alert_count": 1,
+  "incidents": [
+    {
+      "id": 2402,
+      "url": "https://www.abc.es/internacional/sentencia-luigi-mangione-asesinato-ceo-aseguradora-sanitaria-20261218222703-nt.html",
+      "title": "Luigi Mangione, sentenciado a 35 a\u00f1os y medio de c\u00e1rcel por el asesinato del CEO de la mayor aseguradora m\u00e9dica de EE.UU.",
+      "published_date": "Fri, 18 Dec 2026 23:05:46 +0100",
+      "domain": "www.abc.es",
+      "country": "ES",
+      "severity": "CRITICAL",
+      "incident_type": "KILLING",
+      "description": "Corresponsal en Nueva York Para horror de muchos, el asesinato y la frustraci\u00f3n con la sanidad convirtieron a Mangione en un h\u00e9roe para algunos en EE.UU.",
+      "language": "es",
+      "source_country": "ES",
+      "collected_at": "2026-12-18 23:22:13",
+      "matched_query": "rss:www.abc.es",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Corresponsal en Nueva York Para horror de muchos, el asesinato y la frustraci\u00f3n con la sanidad convirtieron a Mangione en un h\u00e9roe para algunos en EE.UU.",
+      "incident_fingerprint": "corresponsal en nueva york para horror de muchos el asesinato y la"
+    }
+  ]
+}

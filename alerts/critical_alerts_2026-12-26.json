@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-26T07:42:35.315188",
+  "alert_count": 1,
+  "incidents": [
+    {
+      "id": 2492,
+      "url": "https://www.theguardian.com/us-news/commentisfree/2026/dec/23/self-censorship-jounralism-politics",
+      "title": "Self-censorship is one of the most insidious issues of our time: please help us combat it",
+      "published_date": "Wed, 23 Dec 2026 18:55:26 GMT",
+      "domain": "theguardian.com",
+      "country": "UK",
+      "severity": "CRITICAL",
+      "incident_type": "KILLING",
+      "description": "Over the last decade we have seen record numbers of journalists murdered, with six in seven of these murders going unpunished according to a recent Unesco report.",
+      "language": "en",
+      "source_country": "UK",
+      "collected_at": "2026-12-24 00:13:55",
+      "matched_query": "rss:theguardian.com",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Over the last decade we have seen record numbers of journalists murdered, with six in seven of these murders going unpunished according to a recent Unesco report.",
+      "incident_fingerprint": "over last decade we have seen record numbers journalists murdered with six"
+    }
+  ]
+}

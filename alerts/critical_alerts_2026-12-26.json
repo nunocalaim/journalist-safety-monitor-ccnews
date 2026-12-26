@@ -1,7 +1,26 @@
 {
-  "timestamp": "2026-12-26T07:42:35.315188",
-  "alert_count": 1,
+  "timestamp": "2026-12-26T14:44:04.069565",
+  "alert_count": 2,
   "incidents": [
+    {
+      "id": 2515,
+      "url": "https://www.winnipegfreepress.com/sports/soccer/2026/12/26/aston-villa-young-brazilian-star-alysson-misses-leeds-game-due-to-personal-issue",
+      "title": "Aston Villa young Brazilian star Alysson misses Leeds game due to \u2018personal issue\u2019",
+      "published_date": "Sat, 26 Dec 2026 13:00:40 +0000",
+      "domain": "winnipegfreepress.com",
+      "country": "CA",
+      "severity": "CRITICAL",
+      "incident_type": "DISAPPEARANCE",
+      "description": "Emery was asked by broadcaster TNT Sports about missing an important player.",
+      "language": "en",
+      "source_country": "CA",
+      "collected_at": "2026-12-26 14:44:03",
+      "matched_query": "rss:winnipegfreepress.com",
+      "validation_status": "validated",
+      "validation_reason": "media subject and harm action found in returned text",
+      "evidence_text": "Emery was asked by broadcaster TNT Sports about missing an important player.",
+      "incident_fingerprint": "emery asked by broadcaster tnt sports about missing important player"
+    },
     {
       "id": 2492,
       "url": "https://www.theguardian.com/us-news/commentisfree/2026/dec/23/self-censorship-jounralism-politics",
